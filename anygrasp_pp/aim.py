@@ -31,7 +31,16 @@ SAME_PART = 0.01                         # and only onto a section within this o
 
 
 def voxel_down(pts, v):
-    _, idx = np.unique(np.floor(pts / v).astype(np.int64), axis=0, return_index=True)
+    """First point of every occupied voxel, in voxel order. The three voxel indices are packed into one integer that
+    sorts the same way, which is several times faster than a unique over rows and gives the same points."""
+    k = np.floor(pts / v).astype(np.int64)
+    if not len(k):
+        return pts[:0]
+    k -= k.min(axis=0)
+    if k.max() >= 1 << 21:
+        _, idx = np.unique(k, axis=0, return_index=True)
+    else:
+        _, idx = np.unique((k[:, 0] << 42) | (k[:, 1] << 21) | k[:, 2], return_index=True)
     return pts[idx]
 
 

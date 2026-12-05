@@ -91,8 +91,9 @@ def table(dev, data, jobs=32):
 
 class Model:
     def __init__(self, tab, hold_out, seed=0, jobs=-1):
+        """Fit without the object hold_out (a name, or several)."""
         from sklearn.ensemble import ExtraTreesClassifier
-        k = tab["name"] != hold_out
+        k = ~np.isin(tab["name"], [hold_out] if isinstance(hold_out, str) else list(hold_out))
         self.hold_out = hold_out
         self.trees = []
         for X in (tab["X"], np.c_[tab["X"], tab["C"]]):

@@ -199,7 +199,7 @@ class Lift(M3.Trial):
         p0, R0 = gr["p_g"] + self.z * UP, gr["R_g"]
         r = np.r_[self.com - p0[:2], 0.0]
         u = r / max(np.linalg.norm(r), 1e-6)
-        edge = np.r_[p0[:2] + max(table_edge(obj, p0, u), np.linalg.norm(r) + 0.005, 0.02) * u[:2], 0.0]
+        edge = self.pivot(obj, p0, u, r)
         axis = np.cross(UP, u)
         turn = lambda a: Rot.from_rotvec(axis * a).as_matrix()      # noqa: E731
         th, give, rate, hangs = 0.0, 0.0, 0.0, 0
@@ -212,6 +212,10 @@ class Lift(M3.Trial):
             th, give = th + rate * DT, g
             hangs = hangs + 1 if self.F > 0.95 * W and m > -0.02 and th > 0.05 else 0
         return self.up(edge + turn(th) @ (p0 - edge), lambda g: turn(th + g) @ R0, give, axis, th)
+
+    def pivot(self, obj, p0, u, r):
+        """Where the object turns: its edge on the table beyond the CoM."""
+        return np.r_[p0[:2] + max(table_edge(obj, p0, u), np.linalg.norm(r) + 0.005, 0.02) * u[:2], 0.0]
 
     def up(self, p, pose, give, axis, th):
         """Straight up after a tip, still giving way to the twist."""

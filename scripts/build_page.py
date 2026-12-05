@@ -67,9 +67,33 @@ def explorer():
     return out
 
 
+PILE = "results/pile/final"
+PILE_METHODS = (("b0", "Detector alone"), ("agpp_pile", "AnyGrasp++"))
+
+
+def pile():
+    """Clearing piles: each method on the piles every method finished."""
+    runs = {m: {r["tag"]: r for r in rows(os.path.join(PILE, m + ".jsonl")) if "error" not in r} for m, _ in PILE_METHODS}
+    runs = {m: v for m, v in runs.items() if v}
+    if not runs:
+        return None
+    tags = sorted(set.intersection(*[set(v) for v in runs.values()]))
+    out = []
+    for m, name in PILE_METHODS:
+        if m not in runs:
+            continue
+        R = [runs[m][t] for t in tags]
+        c, n = sum(r["cleared"] for r in R), sum(r["n"] for r in R)
+        picks = sum(len(r["picks"]) for r in R)
+        miss = sum(e.get("pads", 99) <= 2 for r in R for e in r["picks"])
+        out.append(dict(name=name, ours=m != "b0", ok=c, n=n, t=sum(r["t"] for r in R) / max(c, 1),
+                        picks=picks / max(c, 1), miss=miss / max(picks, 1), per_pile=[r["cleared"] for r in R]))
+    return dict(piles=len(tags), objects=6, rows=out, videos=load("results/pile_videos/manifest.json", []))
+
+
 def main():
     data = dict(videos=load("results/videos/manifest.json", []), vdir="../results/videos/",
-                results=results(), explorer=explorer(), repro=load(os.path.join(R, "reproduction.json")),
+                results=results(), explorer=explorer(), repro=load(os.path.join(R, "reproduction.json")), pile=pile(),
                 gallery=[dict(name=r["name"], source=r["source"])
                          for r in csv.DictReader(open("results/objects/final_set.csv"))])
     html = open("page/template.html").read()

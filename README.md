@@ -21,6 +21,8 @@ Development scenes, at most 3 grasps. Time is robot time per scene in the simula
 
 I tuned it on these scenes, so expect the final test (new seeds, and objects kept aside) to come out lower.
 
+Clearing a pile of six objects into a bin (25 new piles, at most 2 grasps per object): B0 put 67% in the bin at 19.0 s per object, AnyGrasp++ 51% at 29.6 s. In a pile my ranking, learned on single objects, picks worse grasps than GSNet's own score.
+
 ## Running it
 
 You need conda and ffmpeg. GSNet needs a Linux machine with an NVIDIA GPU.
@@ -46,6 +48,16 @@ python scripts/run_pool.py --pool refined --out results/pool_ref # grasps the ra
 python scripts/run_lift.py --out results/lift_dev               # AnyGrasp++ now
 MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --out results/videos
 python scripts/build_page.py
+```
+
+Piles:
+
+```bash
+P="--seeds 100:140 --out results/pile_final"
+MUJOCO_GL=egl python scripts/run_pile.py piles $P --objects results/objects/final_set.csv,results/train/new_dev.csv
+python gpu/detect_grasps.py --detector gsnet --scenes results/pile_final/scenes --out results/pile_final/cache
+python scripts/run_pile.py run $P --method b0 --queue /root/detq
+python scripts/run_pile.py run $P --method agpp_pile --queue /root/detq
 ```
 
 For the fresh scenes, make them with `run_b0.py scenes --seeds 6:12 --out results/m045_fresh` and run the same steps on that folder (`--run results/m045_fresh` for `run_m3.py`).

@@ -1,0 +1,66 @@
+[
+ {
+  "tag": "pile115",
+  "objects": [
+   "Elephant",
+   "048_hammer",
+   "072-a_toy_airplane",
+   "Ecoforms_Plant_Container_Quadra_Sand_QP6",
+   "HeavyDuty_Flashlight",
+   "Mens_Billfish_3Eye_Boat_Shoe_in_Dark_Tan_wyns9HRcEuH"
+  ],
+  "left": {
+   "tag": "pile115",
+   "kind": "b0",
+   "cleared": 1,
+   "n": 6,
+   "picks": 5,
+   "t": 39.1,
+   "video": "pile115__b0.mp4",
+   "error": null
+  },
+  "right": {
+   "tag": "pile115",
+   "kind": "agpp_pile",
+   "cleared": 4,
+   "n": 6,
+   "picks": 10,
+   "t": 108.3,
+   "video": "pile115__agpp_pile.mp4",
+   "error": null
+  },
+  "video": "pile115.mp4"
+ },
+ {
+  "tag": "pile133",
+  "objects": [
+   "Elephant",
+   "MINI_EXCAVATOR",
+   "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW",
+   "Ecoforms_Plant_Container_QP6HARVEST",
+   "PureConnect_2_Color_AnthrcteKnckoutPnkGrnGecko_Size_50",
+   "SORTING_TRAIN"
+  ],
+  "left": {
+   "tag": "pile133",
+   "kind": "b0",
+   "cleared": 5,
+   "n": 6,
+   "picks": 7,
+   "t": 73.6,
+   "video": "pile133__b0.mp4",
+   "error": null
+  },
+  "right": {
+   "tag": "pile133",
+   "kind": "agpp_pile",
+   "cleared": 2,
+   "n": 6,
+   "picks": 8,
+   "t": 70.4,
+   "video": "pile133__agpp_pile.mp4",
+   "error": null
+  },
+  "video": "pile133.mp4"
+ }
+]

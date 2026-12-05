@@ -61,7 +61,7 @@
 
 <section class="section">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Status (Dec 5)</h2>
+    <h2 class="title is-3">Status (Dec 6)</h2>
     <table class="table is-fullwidth is-narrow status">
       <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
       <tbody>
@@ -71,6 +71,7 @@
         <tr><td>Robot and B0</td><td>done</td><td>torque-controlled Panda, 70&nbsp;N gripper with rubber pads, lift, carry, place</td></tr>
         <tr><td>Grasp checks and ranking</td><td>done</td><td>hand swept through the point cloud, IK for the whole path, ranking trained without the object being tested</td></tr>
         <tr><td>Lift and recovery</td><td>done</td><td>wrist sensor with noise, tip-up, next grasp without a reset</td></tr>
+        <tr><td>Clearing a pile</td><td>done</td><td>25 new piles of six objects; the detector alone does better here (below)</td></tr>
         <tr><td>Final test</td><td>next</td><td>seeds not used so far, and the 21 objects&rsquo; second half, kept aside</td></tr>
       </tbody>
     </table>
@@ -99,6 +100,32 @@
     <figure class="fig"><img src="../results/midpoint/fig_physics.png" alt="Friction model check" style="max-width: 520px;">
       <figcaption class="caption">Each B0 grasp, by its lever arm divided by the slip distance d* of the contact patch
         it actually made. The model says a grasp holds when this is below 1; the fitted 50% point is 1.08.</figcaption></figure>
+  </div>
+</section>
+
+<section class="section" id="pile">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Clearing a pile</h2>
+    <div class="content">
+      <p>The second stress test from the proposal. Six objects are dropped one at a time onto a heap, and the robot
+        moves them into the bin one by one, long side along a row. Every object gets at most two grasps, and there is
+        a new image before every pick, taken while the last object is being put down. Both methods start from the
+        same saved piles: <span id="pile-n"></span> new ones, not the piles I developed the pile version on.</p>
+      <p>Here the detector alone does better. It put 101 of the 150 objects in the bin, AnyGrasp++ 76, and AnyGrasp++
+        was ahead on only 4 of the 25 piles. The part that feels the weight still works: only 8 of AnyGrasp++&rsquo;s
+        lifts lost their object on the way to the bin, against 70 for the detector alone, because a grasp that
+        isn&rsquo;t holding gets caught in the first 2&nbsp;cm. What goes wrong is the choice of grasp. My ranking
+        learned from single objects lying on the table, and in a pile it picks more grasps that close on nothing.
+        Each of those, and each lift the check stops, uses up one of the object&rsquo;s two grasps. GSNet&rsquo;s own
+        score was trained on cluttered scenes and is the better guide here.</p>
+      <p>Taking GSNet&rsquo;s order and keeping only the lift check did not fix it: on the first 5 development piles
+        that version put 16 of 30 objects in the bin and the detector alone 18, so I did not run it on the new piles.
+        The two clips are one pile AnyGrasp++ won (115) and one it lost (133).</p>
+    </div>
+    <video id="pile-video" controls muted playsinline preload="metadata"></video>
+    <p class="caption" id="pile-caption"></p>
+    <div class="chips" id="pile-chips"></div>
+    <div class="table-container" style="margin-top: 1.25rem"><table class="table is-fullwidth is-narrow results" id="pile-table"></table></div>
   </div>
 </section>
 
@@ -250,6 +277,33 @@ MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --
     "<tr><th>Success</th><th>Time</th><th>Success</th><th>Time</th></tr></thead><tbody>" +
     D.results.map(r => `<tr${r.ours ? " class='ours'" : ""}><td>${r.name}</td><td>${pc(r.main)}</td><td>${ts(r.main)}</td>` +
       `<td>${pc(r.new)}</td><td>${ts(r.new)}</td></tr>`).join("") + "</tbody>";
+
+  // pile
+  const PL = D.pile;
+  if (!PL) {
+    document.getElementById("pile").style.display = "none";
+  } else {
+    document.getElementById("pile-n").textContent = PL.piles;
+    document.getElementById("pile-table").innerHTML = "<thead><tr><th>Method</th><th>In the bin</th>" +
+      "<th>Robot time per object in the bin</th><th>Grasps per object in the bin</th><th>Closed on nothing</th></tr></thead><tbody>" +
+      PL.rows.map(r => `<tr${r.ours ? " class='ours'" : ""}><td>${r.name}</td><td>${r.ok} of ${r.n} (${Math.round(100 * r.ok / r.n)}%)</td>` +
+        `<td>${r.t.toFixed(1)} s</td><td>${r.picks.toFixed(1)}</td><td>${Math.round(100 * r.miss)}% of grasps</td></tr>`).join("") + "</tbody>";
+    const pv = document.getElementById("pile-video"), pc2 = document.getElementById("pile-chips");
+    const pcap = v => `${v.left.cleared} of ${v.left.n} in the bin for the detector alone (left), ` +
+      `${v.right.cleared} of ${v.right.n} for AnyGrasp++ (right).`;
+    const pshow = i => { const v = PL.videos[i]; pv.src = "../results/pile_videos/" + v.video;
+      pv.poster = "../results/pile_videos/" + v.video.replace(".mp4", ".jpg");
+      document.getElementById("pile-caption").textContent = pcap(v);
+      [...pc2.children].forEach((c, j) => c.classList.toggle("active", j === i)); };
+    if (PL.videos.length) {
+      PL.videos.forEach((v, i) => { const b = document.createElement("button"); b.className = "chip";
+        b.innerHTML = `<img loading="lazy" src="../results/pile_videos/${v.video.replace(".mp4", ".jpg")}" alt=""><span>pile ${+v.tag.slice(4)}</span>`;
+        b.onclick = () => { pshow(i); pv.play().catch(() => {}); }; pc2.appendChild(b); });
+      pshow(0);
+    } else {
+      pv.style.display = "none";
+    }
+  }
 
   // explorer
   const cls = o => o == null ? "c-none" : o === "success" ? "c-ok" : o === "turned in hand" ? "c-turn" :
