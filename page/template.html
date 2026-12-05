@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AnyGrasp++: a simulated Franka Panda that feels the weight of an object before trusting its grasp.">
+  <meta name="description" content="AnyGrasp++: a simulated Franka Panda that feels the weight of an object as it lifts and fixes a bad grasp without starting over.">
   <title>AnyGrasp++</title>
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,700|Castoro:400,400i" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
@@ -16,7 +16,7 @@
   <div class="hero-body">
     <div class="container is-max-desktop has-text-centered">
       <h1 class="title is-1 publication-title">AnyGrasp++</h1>
-      <h2 class="subtitle is-4 publication-subtitle">Checking the weight before trusting the grasp</h2>
+      <h2 class="subtitle is-4 publication-subtitle">Feeling the weight on the way up</h2>
       <div class="is-size-5 publication-authors">Dawit Chun</div>
       <div class="is-size-6 publication-authors">DA434 Embodied Intelligence, Taejae University</div>
       <div class="publication-links" style="margin-top: 1rem;">
@@ -46,28 +46,32 @@
         somewhere the shape doesn't show, for example in the head of a hammer, the grasp can look fine and still
         twist out of the gripper when the object is lifted. I saw this happen with AnyGrasp on a real arm during my
         internship.</p>
-      <p>AnyGrasp++ keeps the detector as it is and adds three steps. M1 checks that the whole arm can reach a grasp
-        without collisions. M2 re-ranks the detector's grasps with a friction model of the fingertips. M3 lifts the
-        object 2&nbsp;cm, measures its weight and center of mass at the wrist, and if the grasp is slipping, puts the
-        object down and grasps it again somewhere better. Everything runs in MuJoCo with a Franka Panda, a simulated
-        RealSense D435 camera and ten scanned objects that each hide a heavy core.</p>
+      <p>AnyGrasp++ keeps the detector as it is and changes what the arm does with its grasps. It levels each grasp,
+        reaches deeper when the palm has room, checks that the hand gets there without hitting anything, and ranks
+        the grasps with a model trained on grasps of other objects. Then it lifts right away and reads the wrist
+        sensor on the way up. If the hand carries the weight by 2&nbsp;cm, it goes straight to the bin. If the object
+        is tipping but most of its weight is in the hand, the arm sets it back down, tips it up about its heavy end
+        and lifts again. If less than half of the weight is in the hand, it lets go and goes straight to the next best
+        grasp for the weight it just felt. It never goes back to the start pose or takes a new image.</p>
+      <p>Everything runs in MuJoCo with a Franka Panda, a simulated RealSense D435 camera and ten scanned objects
+        that each hide a heavy core.</p>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Status at the midpoint</h2>
+    <h2 class="title is-3">Status (Dec 5)</h2>
     <table class="table is-fullwidth is-narrow status">
       <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
       <tbody>
-        <tr><td>Scene and objects</td><td>done</td><td>10 objects from Google Scanned Objects and YCB, each with a dense core that moves the CoM by 0&ndash;8&nbsp;cm</td></tr>
+        <tr><td>Scene and objects</td><td>done</td><td>10 objects from Google Scanned Objects and YCB, each with a dense core that moves the CoM by 0&ndash;8&nbsp;cm, plus 21 other scanned objects</td></tr>
         <tr><td>Camera</td><td>done</td><td>D435 depth model with stereo noise, shadows and 1&nbsp;mm steps</td></tr>
-        <tr><td>Detector</td><td>done</td><td>GSNet on a rented GPU, cached per scene; also runs as a service for regrasps</td></tr>
+        <tr><td>Detector</td><td>done</td><td>GSNet on a rented GPU, cached per scene</td></tr>
         <tr><td>Robot and B0</td><td>done</td><td>torque-controlled Panda, 70&nbsp;N gripper with rubber pads, lift, carry, place</td></tr>
-        <tr><td>M2 re-ranking</td><td>working</td><td>calibrated on the development scenes, tested on fresh ones</td></tr>
-        <tr><td>M3 test lift</td><td>working (ideal wrist sensor)</td><td>joint-torque version next</td></tr>
-        <tr><td>M1 collision check</td><td>not started</td><td></td></tr>
+        <tr><td>Grasp checks and ranking</td><td>done</td><td>hand swept through the point cloud, IK for the whole path, ranking trained without the object being tested</td></tr>
+        <tr><td>Lift and recovery</td><td>done</td><td>wrist sensor with noise, tip-up, next grasp without a reset</td></tr>
+        <tr><td>Final test</td><td>next</td><td>seeds not used so far, and the 21 objects&rsquo; second half, kept aside</td></tr>
       </tbody>
     </table>
   </div>
@@ -85,26 +89,24 @@
 <section class="section" id="results">
   <div class="container is-max-desktop">
     <h2 class="title is-3">Results so far</h2>
-    <div class="content" id="results-text"></div>
-    <figure class="fig"><img src="../results/midpoint/fig_methods.png" alt="Success of each method">
-      <figcaption class="caption">Success rate of each method, with 95% intervals from resampling objects. "Best of the
-        executed grasps" is the success if one always picked the best of the first ten grasps the arm can reach.</figcaption></figure>
-    <div class="columns">
-      <div class="column"><figure class="fig"><img src="../results/midpoint/fig_shift.png" alt="Success vs hidden shift">
-        <figcaption class="caption">Development scenes, by how far the hidden core moves the CoM. B0 doesn't change much
-          with the shift because its grasps are already about 5&nbsp;cm from the CoM when nothing is shifted.</figcaption></figure></div>
-      <div class="column"><figure class="fig"><img src="../results/midpoint/fig_physics.png" alt="Friction model check">
-        <figcaption class="caption">Each B0 grasp, by its lever arm divided by the slip distance d* of the contact patch
-          it actually made. The model says a grasp holds when this is below 1; the fitted 50% point is 1.08.</figcaption></figure></div>
+    <div class="content">
+      <p>Development scenes: the ten objects (270 scenes) and the first half of the 21 other objects (210 scenes).
+        A pick counts when the object ends up in the bin without turning more than 10&deg; in the hand. Time is robot
+        time in the simulation, from the first reach until the hand lets go. I tuned the method on these scenes, so
+        the final test will likely come out lower.</p>
     </div>
+    <div class="table-container"><table class="table is-fullwidth is-narrow results" id="results-table"></table></div>
+    <figure class="fig"><img src="../results/midpoint/fig_physics.png" alt="Friction model check" style="max-width: 520px;">
+      <figcaption class="caption">Each B0 grasp, by its lever arm divided by the slip distance d* of the contact patch
+        it actually made. The model says a grasp holds when this is below 1; the fitted 50% point is 1.08.</figcaption></figure>
   </div>
 </section>
 
 <section class="section">
   <div class="container is-max-desktop">
     <h2 class="title is-3">All development scenes</h2>
-    <div class="content"><p>Left half B0, right half M2's first choice. Green: in the bin, red: turned in the hand,
-      pink: other failure, gray: no reachable grasp.</p></div>
+    <div class="content"><p>Left half: the detector alone. Right half: AnyGrasp++ now. Green: in the bin, red: turned
+      in the hand, pink: other failure, gray: no reachable grasp. Click a scene for what happened.</p></div>
     <div class="explorer-controls" id="obj-buttons"></div>
     <div class="grid-wrap"><table class="trials" id="trials"></table></div>
     <div class="detail" id="detail"></div>
@@ -170,8 +172,9 @@ export B0_MASS=0.45
 MUJOCO_GL=egl python scripts/run_b0.py scenes --out results/b0_m045_v2
 python gpu/detect_grasps.py --detector gsnet --scenes results/b0_m045_v2/scenes --out results/b0_m045_v2/cache
 python scripts/run_b0.py run --out results/b0_m045_v2
-python gpu/detect_service.py --queue /root/detq &amp;
-python scripts/run_m3.py --policy agpp --out results/m3_dev</pre>
+python scripts/run_pool.py --pool refined --out results/pool_ref     # grasps the ranking learns from
+python scripts/run_lift.py --out results/lift_dev
+MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --out results/videos</pre>
     </div>
   </div>
 </section>
@@ -197,20 +200,26 @@ python scripts/run_m3.py --policy agpp --out results/m3_dev</pre>
     "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW": "action figure",
     "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack": "wooden cross",
     "Victor_Reversible_Bookend": "bookend", "035_power_drill": "power drill", "048_hammer": "hammer",
-    "072-a_toy_airplane": "toy airplane", "073-g_lego_duplo": "Duplo car"
+    "072-a_toy_airplane": "toy airplane", "073-g_lego_duplo": "Duplo car",
+    "Reef_Star_Cushion_Flipflops_Size_8_Black": "flip-flop", "HeavyDuty_Flashlight": "flashlight",
+    "SAMBA_HEMP": "sneaker", "Racoon": "toy raccoon"
   };
   const nice = t => NAMES[t] || t;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const OUT = {"success": "ends up in the bin", "turned in hand": "turns in the hand", "dropped": "is dropped",
     "missed the bin": "misses the bin", "no grip (closed on air)": "isn't gripped",
-    "no grip (blocked on approach)": "isn't gripped"};
+    "no grip (blocked on approach)": "isn't gripped", "gave up": "no grasp holds", "no reachable grasp": "can't reach a grasp"};
+  const STEP = {"clean": "lifts it", "tipped": "tips it up", "let go": "lets go and takes the next grasp"};
+  const how = (steps, outcome, t) => (steps || []).map(s => STEP[s] || s).join(", then ") +
+    (outcome === "success" ? `, in the bin after ${(+t).toFixed(1)} s` : `, but ${outTxt(outcome)}`);
   const outTxt = o => OUT[o] || o;
 
   // videos
   const VID = D.vdir, vid = document.getElementById("rollout"), chips = document.getElementById("chips");
   function caption(v) {
     const name = v.tag.split("__s")[0], shift = v.tag.split("__s")[1].split("__")[0];
-    return `${cap(nice(name))}, CoM shifted ${shift} cm.`;
+    return `${cap(nice(name))}${v.set === "new" ? " (not one of the ten)" : ""}, CoM shifted ${shift} cm. ` +
+      `Detector alone: ${outTxt(v.b0.outcome)}. AnyGrasp++: ${how(v.agpp.steps, v.agpp.outcome, v.agpp.t)}.`;
   }
   function show(i, el) {
     const v = D.videos[i];
@@ -219,7 +228,7 @@ python scripts/run_m3.py --policy agpp --out results/m3_dev</pre>
     return caption(v);
   }
   if (D.videos.length) {
-    const t = D.videos.findIndex(v => v.right_tries > 1 && v.right_outcome === "success");
+    const t = D.videos.findIndex(v => (v.agpp.steps || []).includes("tipped") && v.agpp.success);
     document.getElementById("teaser-caption").textContent = show(t >= 0 ? t : 0, document.getElementById("teaser"));
     D.videos.forEach((v, i) => {
       const b = document.createElement("button");
@@ -233,12 +242,18 @@ python scripts/run_m3.py --policy agpp --out results/m3_dev</pre>
     chips.children[0].classList.add("active");
   }
 
-  // results text
-  const T = document.getElementById("results-text");
-  if (D.summary) T.innerHTML = D.summary.map(p => `<p>${p}</p>`).join("");
+  // results table
+  const pc = c => c ? `${c.ok} of ${c.n} (${Math.round(100 * c.ok / c.n)}%)` : "-";
+  const ts = c => c && c.t != null ? `${c.t.toFixed(1)} s` : "not timed";
+  document.getElementById("results-table").innerHTML =
+    "<thead><tr><th rowspan='2'>Method</th><th colspan='2'>The ten objects</th><th colspan='2'>21 other objects</th></tr>" +
+    "<tr><th>Success</th><th>Time</th><th>Success</th><th>Time</th></tr></thead><tbody>" +
+    D.results.map(r => `<tr${r.ours ? " class='ours'" : ""}><td>${r.name}</td><td>${pc(r.main)}</td><td>${ts(r.main)}</td>` +
+      `<td>${pc(r.new)}</td><td>${ts(r.new)}</td></tr>`).join("") + "</tbody>";
 
   // explorer
-  const cls = o => o == null ? "c-none" : o === "success" ? "c-ok" : o === "turned in hand" ? "c-turn" : "c-other";
+  const cls = o => o == null ? "c-none" : o === "success" ? "c-ok" : o === "turned in hand" ? "c-turn" :
+    o === "no reachable grasp" ? "c-none" : "c-other";
   const objs = [...new Set(D.explorer.map(e => e.name))];
   const btns = document.getElementById("obj-buttons"), tbl = document.getElementById("trials"), det = document.getElementById("detail");
   function grid(name) {
@@ -250,8 +265,7 @@ python scripts/run_m3.py --policy agpp --out results/m3_dev</pre>
       h += `<tr><th>${s} cm</th>`;
       for (const k of seeds) {
         const e = E.find(x => x.shift === s && x.seed === k);
-        const cb = e && e.cands.length ? e.cands[0] : null, cm = e && e.cands.length ? e.cands.find(c => c.cand === e.m2) : null;
-        h += `<td><div class="cell" data-tag="${e ? e.tag : ""}"><div class="${cls(cb && cb.outcome)}"></div><div class="${cls(cm && cm.outcome)}"></div></div></td>`;
+        h += `<td><div class="cell" data-tag="${e ? e.tag : ""}"><div class="${cls(e && e.b0)}"></div><div class="${cls(e && e.ours)}"></div></div></td>`;
       }
       h += "</tr>";
     }
@@ -263,16 +277,12 @@ python scripts/run_m3.py --policy agpp --out results/m3_dev</pre>
     tbl.querySelectorAll(".cell").forEach(x => x.classList.remove("sel"));
     c.classList.add("sel");
     const e = D.explorer.find(x => x.tag === c.dataset.tag);
-    if (!e || !e.cands.length) { det.innerHTML = "<p>No reachable grasp in this scene.</p>"; return; }
-    let h = `<p>${cap(nice(e.name))}, shift ${e.shift} cm, seed ${e.seed}. B0 takes grasp 1; M2 picks grasp ${e.m2 + 1}.</p>` +
-      "<table class='table is-narrow'><tr><th>grasp</th><th>outcome</th><th>lever arm (cm)</th><th>d* (cm)</th><th>GSNet score</th><th>M2</th></tr>";
-    for (const f of e.cands)
-      h += `<tr><td>${f.cand + 1}</td><td>${f.outcome}</td><td>${f.lever_arm_cm != null ? (+f.lever_arm_cm).toFixed(1) : "-"}</td>` +
-        `<td>${f.dstar_lift_cm != null ? (+f.dstar_lift_cm).toFixed(1) : "-"}</td><td>${(+f.score).toFixed(2)}</td><td>${(+f.p_cal).toFixed(2)}</td></tr>`;
-    det.innerHTML = h + "</table>";
+    if (!e) return;
+    det.innerHTML = `<p>${cap(nice(e.name))}, CoM shifted ${e.shift} cm, seed ${e.seed}.</p>` +
+      `<p>Detector alone: ${e.b0 ? outTxt(e.b0) : "no result"}.<br>AnyGrasp++: ${e.steps.length ? cap(how(e.steps, e.ours, e.t)) : outTxt(e.ours)}.</p>`;
   }
   objs.forEach(n => { const b = document.createElement("button"); b.textContent = nice(n); b.dataset.n = n; b.onclick = () => grid(n); btns.appendChild(b); });
-  grid(objs.includes("Shark") ? "Shark" : objs[0]);
+  grid(objs.includes("048_hammer") ? "048_hammer" : objs[0]);
 
   // gallery
   document.getElementById("gallery").innerHTML = D.gallery.map(g =>

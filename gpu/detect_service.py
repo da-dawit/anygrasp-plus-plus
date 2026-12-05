@@ -46,7 +46,9 @@ def main():
             s = np.load(mine)
             pts = s["points"].astype(np.float32)
             scene_pts = s["scene_points"].astype(np.float32) if "scene_points" in s else pts
-            seed = (zlib.crc32(n.encode()) + a.seed) % 2**32
+            # Optional explicit seed lets paired policy runs share detector sampling despite different queue names.
+            seed = (int(s["sampling_seed"]) if "sampling_seed" in s else zlib.crc32(n.encode()))
+            seed = (seed + a.seed) % 2**32
             if len(pts) == 0:
                 grasps, collision, order, t_net = np.zeros((0, 17), np.float32), np.zeros(0, bool), np.zeros(0, int), 0.0
             else:

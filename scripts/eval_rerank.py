@@ -33,23 +33,27 @@ def features(args):
     p_g, R_g = RB.grasp_to_tcp(R, tw[0], float(r["depth"]))
     w_open = min(float(r["width"]) + 0.01, RB.MAX_OPEN)
     pts = M2.object_points(sc["points"] @ sc["R_wc"].T + sc["p_wc"])
-    ds, _ = M2.predicted_dstar(pts, p_g, R_g, w_open, mass, accel=a_peak())   # _: cloud point counts
+    ds, patch = M2.predicted_dstar(pts, p_g, R_g, w_open, mass, accel=a_peak())
     c0, V, half = M2.com_prior(pts)
     axis = R_g[:, 1]
     ph = float(np.ravel(P.p_hold_uniform(p_g, axis, c0, V, half, mass, ds=ds))[0]) if ds > 0 else 0.0
     d_vis = float(abs(P.lever_arm(p_g, axis, c0)[0]))
     return dict(r, score=float(ca["grasps"][i, 0]), dstar_pred=ds, p_hold=ph, d_vis=d_vis,
-                n_pts_cloud_left=_.get("n_left"), n_pts_cloud_right=_.get("n_right"))
+                n_pts_cloud_left=patch.get("n_left"), n_pts_cloud_right=patch.get("n_right"),
+                patch_cells_left=patch.get("pts_left", 0), patch_cells_right=patch.get("pts_right", 0),
+                patch_mirrored=bool(patch.get("mirrored", False)))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="results/b0_m045")
     ap.add_argument("--mass", type=float, default=0.45)
+    ap.add_argument("--jobs", type=int, default=96)
+    ap.add_argument("--output", default=None, help="feature CSV path (default: RUN/candidates_features.csv)")
     a = ap.parse_args()
     rows = [r for r in csv.DictReader(open(os.path.join(a.run, "candidates.csv")))
             if r["grasp_index"] not in ("", "-1") and r.get("depth")]
-    with Pool(96) as pool:
+    with Pool(a.jobs) as pool:
         feats = pool.map(features, [(r, a.run, a.mass) for r in rows])
     by = defaultdict(list)
     for f in feats:
@@ -85,7 +89,7 @@ def main():
         tot = [sum(res[k][s][0] for s in shifts), sum(res[k][s][1] for s in shifts)]
         print(f"{k:16s} " + " ".join(f"{res[k][s][0]:4d}/{res[k][s][1]:<4d}" for s in shifts)
               + f"  {tot[0]:4d}/{tot[1]} = {100 * tot[0] / tot[1]:.0f}%")
-    with open(os.path.join(a.run, "candidates_features.csv"), "w", newline="") as f:
+    with open(a.output or os.path.join(a.run, "candidates_features.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, list(feats[0]))
         w.writeheader()
         w.writerows(feats)

@@ -1,0 +1,7 @@
+{
+  "n": 270,
+  "network_median_s": 0.025642121909186244,
+  "detector_total_median_s": 0.8017976570408791,
+  "detector_total_p90_s": 0.840426312526688,
+  "scope": "GPU forward and decode for network; file load, sampling, forward, cloud collision checking and NMS for total; excludes model loading, final cache write, service queue and robot execution. This is a concurrent development run, not a controlled end-to-end benchmark."
+}

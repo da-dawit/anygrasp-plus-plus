@@ -7,7 +7,8 @@ grasps per scene. The sensor gives mass and horizontal CoM, so the grasp's real 
 Outcome judged as in run_b0, tilt counted from the squeeze, so turning in the test lift counts against a kept grasp.
 Env: DETQ = file queue to gpu/detect_service.py for re-detection (default /root/detq); DETECTOR=reuse reuses the
 original detections (debug only, the object may have moved); M3_TAU > 0 also regrasps if the known-CoM model is
-below it.
+below it. M3_TEST_HOLD changes the fixed hold duration for development sweeps (seconds; must exceed 0.3).
+M3_NOISE_GROUP pairs re-image noise and detector sampling across policies/settings when set to the same string.
 
     B0_MASS=0.45 MUJOCO_GL=egl python scripts/run_m3.py --run results/b0_m045_v2 --policy agpp --out results/m3_dev
 """
@@ -36,8 +37,11 @@ from anygrasp_pp.rig_trial import a_peak  # noqa: E402
 
 N_TRIES = 2              # one regrasp, as in the proposal
 K_CANDS = 10             # reachable grasps considered per image
-TEST_H, TEST_T, TEST_HOLD = 0.02, 1.0, 2.0    # test lift height [m], time [s], hold [s]
+TEST_H, TEST_T = 0.02, 1.0                    # test lift height [m], time [s]
+TEST_HOLD = float(os.environ.get("M3_TEST_HOLD", "2.0"))
 SETTLE_SKIP = 0.3        # start of the hold not used for the reading [s]
+if not np.isfinite(TEST_HOLD) or TEST_HOLD <= SETTLE_SKIP:
+    raise ValueError("M3_TEST_HOLD must be finite and greater than the 0.3 s settling skip")
 DRIFT_MM = 3.0           # lever-arm drift over the hold that counts as turning [mm]
 LIFTED_FRAC = 0.8        # hand must carry at least this much of the weight (less: one end is still on the table,
                          # so it already turned)
@@ -46,6 +50,7 @@ DUP_DIST, DUP_DEG = 0.015, 30.0     # a regrasp this close to a tried grasp (cen
 T_DOWN, T_OPEN, T_BACK, T_PARK, T_REST = 1.0, 0.5, 0.8, 2.5, 1.0
 DETQ = os.environ.get("DETQ", "/root/detq")
 DETECTOR = os.environ.get("DETECTOR", "service")
+NOISE_GROUP = os.environ.get("M3_NOISE_GROUP") or None
 FRAME_HOOK = None        # set by scripts/render_plain.py to film a trial; it only reads the state
 _MODELS = {}
 
@@ -95,6 +100,10 @@ class Trial:
         self.is_hand = np.array([m.geom_bodyid[g] in hand_bodies for g in range(m.ngeom)])
         self.f6 = np.zeros(6)
         self.tau_sat = 0
+        self.phase_durations = {}
+        self._phase_name = None
+        self._phase_started = self.d.time
+        self.hover = 0.0             # pause above the grasp for a torque reading without load [s]
 
     # step/rel/track as in run_b0.run_one
     def step(self, q, qd, grip, qdd=None):
@@ -107,8 +116,17 @@ class Trial:
             self.hook(self.m, self.d)
 
     def phase(self, name):
+        self.finish_phase()
+        self._phase_name = name
+        self._phase_started = self.d.time
         if self.hook is not None:
             self.hook.phase = name
+
+    def finish_phase(self):
+        if self._phase_name is not None:
+            name = self._phase_name
+            self.phase_durations[name] = self.phase_durations.get(name, 0.0) + self.d.time - self._phase_started
+            self._phase_name = None
 
     def rel(self):
         d, arm = self.d, self.arm
@@ -148,7 +166,7 @@ class Trial:
             T += np.cross(c.pos - p, f)
         return F, T
 
-    def capture(self, name):
+    def capture(self, name, paired_key=None):
         """New overhead D435 image with the arm parked, saved as a scene file like run_b0.scene_one."""
         mj = self.mj
         opt = mj.MjvOption()
@@ -160,15 +178,17 @@ class Trial:
             r.update_scene(self.d, camera="overhead_right", scene_option=opt)
             dr = r.render().copy()
         K = S.camera_K()
-        depth = S.realsense_depth(dl, dr, K, np.random.default_rng(zlib.crc32(("noise|" + name).encode())))
+        noise_key = paired_key if paired_key is not None else name
+        depth = S.realsense_depth(dl, dr, K, np.random.default_rng(zlib.crc32(("noise|" + noise_key).encode())))
         cid = self.m.camera("overhead").id
         xm = self.d.cam_xmat[cid].reshape(3, 3)
         R_wc, p_wc = S.R_world_cv(xm[:, 0], xm[:, 1]), self.d.cam_xpos[cid].copy()
         pts = S.backproject(depth, K)
         wide, tight = S.workspace_masks(pts @ R_wc.T + p_wc)
         path = os.path.join(self.out, "scenes", name + ".npz")
+        extra = {} if paired_key is None else {"sampling_seed": np.uint32(zlib.crc32(paired_key.encode()))}
         np.savez_compressed(path, points=pts[tight].astype(np.float32), scene_points=pts[wide].astype(np.float32),
-                            K=K, R_wc=R_wc, p_wc=p_wc)
+                            K=K, R_wc=R_wc, p_wc=p_wc, **extra)
         return path
 
     def detect(self, scene_path, name):
@@ -225,6 +245,11 @@ class Trial:
         while d.time - t0 < B.T_REACH:
             q, qd, qdd = RB.min_jerk(q_start, gr["q_pre"], B.T_REACH, d.time - t0)
             self.step(q, qd, RB.grip_ctrl_open(w_open), qdd)
+        if self.hover > 0:
+            self.phase("tare")
+            t0 = d.time
+            while d.time - t0 < self.hover:
+                self.step(gr["q_pre"], np.zeros(7), RB.grip_ctrl_open(w_open))
         self.phase("descend")
         t0 = d.time
         while d.time - t0 < B.T_DESCEND:
@@ -376,9 +401,14 @@ class Trial:
 
 def run_trial(args):
     tr, run, dev, out, policy, loo = args
-    rec = dict(tr, policy=policy, mass_kg=B.MASS_KG, tries=[])
+    rec = dict(tr, policy=policy, mass_kg=B.MASS_KG, tries=[], test_hold_s=TEST_HOLD, m3_tau=TAU,
+               noise_group=NOISE_GROUP)
+    started = time.perf_counter()
+    T = None
+    sim_started = None
     try:
         T = Trial(tr, run, out)
+        sim_started = T.d.time
         m2_model, known_model = models(dev, tr["name"] if loo else None)
         scene = dict(np.load(os.path.join(run, "scenes", tr["tag"] + ".npz")))
         cache = dict(np.load(os.path.join(run, "cache", "gsnet", tr["tag"] + ".npz")))
@@ -424,15 +454,25 @@ def run_trial(args):
                 com_belief, mass_belief = res["com_meas"], res["mass_meas"]
             T.set_down_and_park(res)
             name = f"{tr['tag']}__{policy}__{os.path.basename(os.path.normpath(out))}__t{k + 1}"
-            path = T.capture(name)
+            paired_key = f"{tr['tag']}__{NOISE_GROUP}__t{k + 1}" if NOISE_GROUP is not None else None
+            path = T.capture(name, paired_key)
             scene = dict(np.load(path))
+            detect_started = time.perf_counter()
             cache = T.detect(path, name)
+            info["redetect_wall_s"] = time.perf_counter() - detect_started
+            info["redetect_mode"] = DETECTOR
             q_start = RB.Q_CAPTURE
         return rec
     except Exception as e:  # logged, never dropped
         import traceback
         rec.update(outcome="error", success=False, error=repr(e)[:300], trace=traceback.format_exc()[-800:])
         return rec
+    finally:
+        rec["wall_elapsed_s"] = time.perf_counter() - started
+        if T is not None and sim_started is not None:
+            T.finish_phase()
+            rec["sim_elapsed_s"] = float(T.d.time - sim_started)
+            rec["sim_phase_s"] = T.phase_durations
 
 
 def main():
@@ -442,21 +482,30 @@ def main():
     ap.add_argument("--policy", choices=["agpp", "retry"], default="agpp")
     ap.add_argument("--out", default="results/m3_dev")
     ap.add_argument("--seeds", default="0:6")
+    ap.add_argument("--hold-out", action="store_true", help="fit without the scene's object on new scenes too")
+    ap.add_argument("--final-set", default="results/objects/final_set.csv", help="objects to run")
     ap.add_argument("--only", default=None)
     ap.add_argument("--jobs", type=int, default=64)
     a = ap.parse_args()
     for sub in ("scenes", "cache"):
         os.makedirs(os.path.join(a.out, sub), exist_ok=True)
     lo, hi = (int(v) for v in a.seeds.split(":"))
-    trs = B.trials("results/objects/final_set.csv", range(lo, hi))
+    trs = B.trials(a.final_set, range(lo, hi))
     if a.only:
         trs = [t for t in trs if t["tag"] in a.only.split(",")]
-    loo = os.path.abspath(a.run) == os.path.abspath(a.dev)      # development scenes: leave the object out
+    loo = a.hold_out or os.path.abspath(a.run) == os.path.abspath(a.dev)     # development scenes: leave the object out
     parts = os.path.join(a.out, f"{a.policy}_parts.jsonl")
     done = {}
     if os.path.exists(parts):
         for line in open(parts):
             r = json.loads(line)
+            # Legacy logs did not record settings. Never mix them into a parameter sweep.
+            if "test_hold_s" not in r or "m3_tau" not in r:
+                if TEST_HOLD != 2.0 or TAU != 0.0 or NOISE_GROUP is not None:
+                    raise ValueError("Existing output lacks hold/threshold settings; use a new --out for this sweep")
+            elif (r["test_hold_s"] != TEST_HOLD or r["m3_tau"] != TAU
+                  or r.get("noise_group") != NOISE_GROUP):
+                raise ValueError("Existing output uses different hold/threshold settings; use a new --out")
             done[r["tag"]] = r
     todo = [t for t in trs if t["tag"] not in done]
     print(f"{a.policy}: {len(trs)} scenes, {len(done)} done, {len(todo)} to run (models {'leave-one-object-out' if loo else 'frozen'})",

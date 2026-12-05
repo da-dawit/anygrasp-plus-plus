@@ -1,22 +1,25 @@
 # AnyGrasp++
 
-Grasp detectors like AnyGrasp pick a grasp from the object's shape alone, so they fail when the weight is somewhere the shape doesn't show (like the head of a hammer). AnyGrasp++ keeps the detector and adds a 2 cm test lift. If the grasp is slipping, it feels where the weight is, puts the object down and regrasps.
+Grasp detectors like AnyGrasp pick a grasp from the object's shape alone, so they fail when the weight is somewhere the shape doesn't show (like the head of a hammer). AnyGrasp++ keeps the detector, picks better grasps from its list, and feels the weight at the wrist while it lifts. If the object starts to tip, the arm sets it back down and tips it up about the heavy end. If the grasp barely holds, it lets go and takes the next grasp right away, without going back to the start or taking a new image.
+
+![Hammer with its CoM shifted 8 cm. Left: GSNet alone. Right: AnyGrasp++](results/videos/048_hammer__s8__k0.gif)
 
 Final project for DA434 (Embodied Intelligence), Dawit Chun. Simulated in MuJoCo with a Franka Panda and GSNet as the detector.
 
 **Project page with videos and results: https://da-dawit.github.io/anygrasp-plus-plus/**
 
-## Midpoint results
+## Results so far
 
-270 new scenes, 9 objects with a hidden weight that moves the center of mass by 0-8 cm, at most 2 grasps each:
+Development scenes, at most 3 grasps. Time is robot time per scene in the simulation.
 
-| | success |
-|---|---|
-| B0 (GSNet's best reachable grasp) | 33% |
-| B0 + blind retry | 41.5% |
-| AnyGrasp++ | 50% |
+| | 10 objects (270 scenes) | 21 other objects (210 scenes) |
+|---|---|---|
+| B0 (GSNet's best reachable grasp) | 36%, 12.8 s | 25%, 9.5 s |
+| B0, next grasp right away when the lift fails | 46%, 20.4 s | 31%, 15.8 s |
+| AnyGrasp++ at the midpoint | 52% | 30% |
+| AnyGrasp++ now | 71%, 17.9 s | 54%, 18.7 s |
 
-For now the test lift uses an ideal wrist sensor. Next is reading the weight from the arm's joint torques.
+I tuned it on these scenes, so expect the final test (new seeds, and objects kept aside) to come out lower.
 
 ## Running it
 
@@ -38,10 +41,11 @@ MUJOCO_GL=egl python scripts/run_b0.py scenes --out results/b0_m045_v2
 python gpu/detect_grasps.py --detector gsnet --scenes results/b0_m045_v2/scenes --out results/b0_m045_v2/cache
 python scripts/run_b0.py run --out results/b0_m045_v2          # B0
 python gpu/detect_service.py --queue /root/detq &               # GSNet for the regrasps
-python scripts/run_m3.py --policy agpp --out results/m3_dev     # AnyGrasp++
-python scripts/run_m3.py --policy retry --out results/m3_dev    # B0 + blind retry
-python scripts/analyze_m3.py --m3 results/m3_dev
-python scripts/make_figures.py && python scripts/build_page.py
+python scripts/run_m3.py --policy agpp --out results/m3_dev     # AnyGrasp++ at the midpoint
+python scripts/run_pool.py --pool refined --out results/pool_ref # grasps the ranking learns from
+python scripts/run_lift.py --out results/lift_dev               # AnyGrasp++ now
+MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --out results/videos
+python scripts/build_page.py
 ```
 
 For the fresh scenes, make them with `run_b0.py scenes --seeds 6:12 --out results/m045_fresh` and run the same steps on that folder (`--run results/m045_fresh` for `run_m3.py`).

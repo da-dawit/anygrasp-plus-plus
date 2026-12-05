@@ -1,0 +1,423 @@
+[
+ {
+  "tag": "048_hammer__s8__k0",
+  "set": "main",
+  "note": "tipped",
+  "video": "048_hammer__s8__k0.mp4",
+  "b0": {
+   "tag": "048_hammer__s8__k0",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "048_hammer__s8__k0__b0.mp4"
+  },
+  "agpp": {
+   "tag": "048_hammer__s8__k0",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "tipped"
+   ],
+   "t": 21.2,
+   "video": "048_hammer__s8__k0__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 21.80399999999824,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "072-a_toy_airplane__s8__k1",
+  "set": "main",
+  "note": "clean",
+  "video": "072-a_toy_airplane__s8__k1.mp4",
+  "b0": {
+   "tag": "072-a_toy_airplane__s8__k1",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.0,
+   "video": "072-a_toy_airplane__s8__k1__b0.mp4"
+  },
+  "agpp": {
+   "tag": "072-a_toy_airplane__s8__k1",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 15.4,
+   "video": "072-a_toy_airplane__s8__k1__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 15.360000000001811,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "073-g_lego_duplo__s8__k0",
+  "set": "main",
+  "note": "clean",
+  "video": "073-g_lego_duplo__s8__k0.mp4",
+  "b0": {
+   "tag": "073-g_lego_duplo__s8__k0",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.0,
+   "video": "073-g_lego_duplo__s8__k0__b0.mp4"
+  },
+  "agpp": {
+   "tag": "073-g_lego_duplo__s8__k0",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 17.4,
+   "video": "073-g_lego_duplo__s8__k0__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 17.40000000000068,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Elephant__s8__k1",
+  "set": "main",
+  "note": "clean",
+  "video": "Elephant__s8__k1.mp4",
+  "b0": {
+   "tag": "Elephant__s8__k1",
+   "kind": "b0",
+   "outcome": "dropped",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.0,
+   "video": "Elephant__s8__k1__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Elephant__s8__k1",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 15.2,
+   "video": "Elephant__s8__k1__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 15.16400000000192,
+  "logged_b0": "dropped"
+ },
+ {
+  "tag": "MINI_EXCAVATOR__s6__k4",
+  "set": "main",
+  "note": "clean",
+  "video": "MINI_EXCAVATOR__s6__k4.mp4",
+  "b0": {
+   "tag": "MINI_EXCAVATOR__s6__k4",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "MINI_EXCAVATOR__s6__k4__b0.mp4"
+  },
+  "agpp": {
+   "tag": "MINI_EXCAVATOR__s6__k4",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 13.9,
+   "video": "MINI_EXCAVATOR__s6__k4__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 13.872000000001636,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Shark__s4__k3",
+  "set": "main",
+  "note": "next",
+  "video": "Shark__s4__k3.mp4",
+  "b0": {
+   "tag": "Shark__s4__k3",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Shark__s4__k3__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Shark__s4__k3",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 3,
+   "steps": [
+    "let go",
+    "let go",
+    "clean"
+   ],
+   "t": 28.5,
+   "video": "Shark__s4__k3__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 3,
+  "logged_t": 28.51799999999452,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s8__k2",
+  "set": "main",
+  "note": "clean",
+  "video": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s8__k2.mp4",
+  "b0": {
+   "tag": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s8__k2",
+   "kind": "b0",
+   "outcome": "no grip (closed on air)",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s8__k2__b0.mp4"
+  },
+  "agpp": {
+   "tag": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s8__k2",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 14.9,
+   "video": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s8__k2__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 14.946000000001995,
+  "logged_b0": "no grip (closed on air)"
+ },
+ {
+  "tag": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k5",
+  "set": "main",
+  "note": "tipped",
+  "video": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k5.mp4",
+  "b0": {
+   "tag": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k5",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k5__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k5",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "tipped"
+   ],
+   "t": 17.7,
+   "video": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k5__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 17.74600000000049,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Victor_Reversible_Bookend__s8__k0",
+  "set": "main",
+  "note": "clean",
+  "video": "Victor_Reversible_Bookend__s8__k0.mp4",
+  "b0": {
+   "tag": "Victor_Reversible_Bookend__s8__k0",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.6,
+   "video": "Victor_Reversible_Bookend__s8__k0__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Victor_Reversible_Bookend__s8__k0",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 14.8,
+   "video": "Victor_Reversible_Bookend__s8__k0__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 14.84000000000196,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Elephant__s8__k4",
+  "set": "main",
+  "note": "fail",
+  "video": "Elephant__s8__k4.mp4",
+  "b0": {
+   "tag": "Elephant__s8__k4",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Elephant__s8__k4__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Elephant__s8__k4",
+   "kind": "agpp",
+   "outcome": "gave up",
+   "success": false,
+   "grasps": 3,
+   "steps": [
+    "let go",
+    "let go",
+    "let go"
+   ],
+   "t": 21.6,
+   "video": "Elephant__s8__k4__agpp.mp4"
+  },
+  "logged_outcome": "gave up",
+  "logged_grasps": 3,
+  "logged_t": 21.599999999998353,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Reef_Star_Cushion_Flipflops_Size_8_Black__s8__k4",
+  "set": "new",
+  "note": "clean",
+  "video": "Reef_Star_Cushion_Flipflops_Size_8_Black__s8__k4.mp4",
+  "b0": {
+   "tag": "Reef_Star_Cushion_Flipflops_Size_8_Black__s8__k4",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Reef_Star_Cushion_Flipflops_Size_8_Black__s8__k4__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Reef_Star_Cushion_Flipflops_Size_8_Black__s8__k4",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 14.6,
+   "video": "Reef_Star_Cushion_Flipflops_Size_8_Black__s8__k4__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 14.650000000001896,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Racoon__s0__k0",
+  "set": "new",
+  "note": "next",
+  "video": "Racoon__s0__k0.mp4",
+  "b0": {
+   "tag": "Racoon__s0__k0",
+   "kind": "b0",
+   "outcome": "dropped",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Racoon__s0__k0__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Racoon__s0__k0",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 2,
+   "steps": [
+    "let go",
+    "clean"
+   ],
+   "t": 23.5,
+   "video": "Racoon__s0__k0__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 2,
+  "logged_t": 23.543999999997276,
+  "logged_b0": "dropped"
+ },
+ {
+  "tag": "SAMBA_HEMP__s8__k4",
+  "set": "new",
+  "note": "clean",
+  "video": "SAMBA_HEMP__s8__k4.mp4",
+  "b0": {
+   "tag": "SAMBA_HEMP__s8__k4",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "SAMBA_HEMP__s8__k4__b0.mp4"
+  },
+  "agpp": {
+   "tag": "SAMBA_HEMP__s8__k4",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 14.8,
+   "video": "SAMBA_HEMP__s8__k4__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 14.84200000000196,
+  "logged_b0": "turned in hand"
+ }
+]

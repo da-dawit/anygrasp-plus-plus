@@ -13,6 +13,7 @@ import csv
 import json
 import os
 import sys
+import time
 import zlib
 from multiprocessing import Pool
 
@@ -275,9 +276,13 @@ def run_one(args):
     tr, out = args
     import mujoco
     rec = dict(tr, mass_kg=MASS_KG)
+    started = time.perf_counter()
+    d = None
+    sim_started = None
     try:
         m, d, arm, ob = build(tr)
         settle(m, d, arm)
+        sim_started = d.time
         scene = np.load(os.path.join(out, "scenes", tr["tag"] + ".npz"))
         cache = np.load(os.path.join(out, "cache", "gsnet", tr["tag"] + ".npz"))
         gr = choose_grasp(m, arm, scene, cache, skip=tr.get("cand", 0))
@@ -445,6 +450,10 @@ def run_one(args):
     except Exception as e:  # a crash is logged, never silently dropped
         rec.update(outcome="error", success=False, error=repr(e)[:200])
         return rec
+    finally:
+        rec["wall_elapsed_s"] = time.perf_counter() - started
+        if d is not None and sim_started is not None:
+            rec["sim_elapsed_s"] = float(d.time - sim_started)
 
 
 def main():

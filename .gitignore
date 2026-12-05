@@ -40,3 +40,22 @@ results/midpoint/videos_m3/*__agpp.mp4
 results/midpoint/videos_m3/*__retry.mp4
 results/m3_*/scenes/
 results/m3_*/cache/
+results/videos/*__b0.mp4
+results/videos/*__agpp.mp4
+results/videos/*__b0.json
+results/videos/*__agpp.json
+
+# December notes, kept local
+docs/decisions/
+
+# per-grasp traces and exploratory grasp pools from run_pool.py (regenerable, several hundred MB)
+results/**/traces/
+results/pool_dev/
+results/pool_samp/
+results/pool_samp_new/
+results/pool_train/
+results/tip/pool_*/
+
+# links to local data folders
+results/**/cache
+results/**/scenes
