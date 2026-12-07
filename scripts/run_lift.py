@@ -63,7 +63,9 @@ T_LET_GO, T_BACK_OFF = 0.3, 0.6       # [s]
 CARRY_SPEED = 1.5        # times B0's carry
 V_MAX = np.array([2.175] * 4 + [2.61] * 3)           # joint speed limits of the arm [rad/s]
 JOINT_V = 1.5            # fastest joint on the way to the next grasp [rad/s]
-P_LOW = 0.3              # best grasp below this: our own sampled grasps are added
+# best grasp below this: our own sampled grasps are added. 0 (never) is the version on the page: at 0.3 the main
+# objects gained nothing and the new ones lost 11 of 210 (OBS-001, Dec 5)
+P_LOW = float(os.environ.get("P_LOW", 0.0))
 MODELS = {}              # object -> ranking fit without that object, filled before the workers start
 
 
@@ -460,6 +462,8 @@ def main():
     ap.add_argument("--data", default="../data/server/results/b0_m045_v2", help="folder with scenes/ and cache/")
     ap.add_argument("--dev", default="results/pool_ref,results/pool_det", help="runs the ranking is fit on")
     ap.add_argument("--dev-data", default="../data/server/results/b0_m045_v2", help="their scenes")
+    ap.add_argument("--tables", default=None, help="folder with each --dev run's rank.table() saved as tab_<run>.npz, "
+                    "to skip building it")
     ap.add_argument("--first", choices=("agpp", "b0"), default="agpp")
     ap.add_argument("--tries", type=int, default=3, help="grasps per scene at most")
     ap.add_argument("--out", required=True)
@@ -477,7 +481,12 @@ def main():
     todo = [t for t in trs if t["tag"] not in done]
     print(f"{a.first}: {len(trs)} scenes, {len(done)} done, {len(todo)} to run", flush=True)
     if a.first == "agpp" and todo:
-        tab = K.table(a.dev, a.dev_data)
+        if a.tables:
+            tabs = [np.load(os.path.join(a.tables, "tab_" + r.partition("@")[0].replace("results/", "").replace("/", "_")
+                                          + ".npz")) for r in a.dev.split(",")]
+            tab = {k: np.concatenate([q[k] for q in tabs]) for k in ("X", "C", "y", "name")}
+        else:
+            tab = K.table(a.dev, a.dev_data)
         for name in sorted({t["name"] for t in todo}):
             MODELS[name] = K.Model(tab, name)
     with open(parts, "a") as f:

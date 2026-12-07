@@ -8,7 +8,7 @@ Final project for DA434 (Embodied Intelligence), Dawit Chun. Simulated in MuJoCo
 
 **Project page with videos and results: https://da-dawit.github.io/anygrasp-plus-plus/**
 
-## Results so far
+## Results
 
 Development scenes, at most 3 grasps. Time is robot time per scene in the simulation.
 
@@ -19,7 +19,16 @@ Development scenes, at most 3 grasps. Time is robot time per scene in the simula
 | AnyGrasp++ at the midpoint | 52% | 30% |
 | AnyGrasp++ now | 71%, 17.9 s | 54%, 18.7 s |
 
-I tuned it on these scenes, so expect the final test (new seeds, and objects kept aside) to come out lower.
+I tuned it on these scenes. The final test, run once after the method was frozen, uses seeds 12-17 for the ten objects and the second half of the 21 other objects, kept aside until then:
+
+| | 10 objects, new seeds (270 scenes) | 21 kept-aside objects (210 scenes) |
+|---|---|---|
+| B0 (GSNet's best reachable grasp) | 35%, 12.9 s | 21%, 10.8 s |
+| B0, next grasp right away when the lift fails | 39%, 20.7 s | 33%, 16.9 s |
+| AnyGrasp++ at the midpoint | 50% | 30% |
+| AnyGrasp++ now | 67%, 18.6 s | 50%, 20.1 s |
+
+AnyGrasp++ came out 4 points lower than on the development scenes on both sets. The B0 rows here come from a timed version of B0; `run_b0.py` itself gets 33% and 20% on the same scenes.
 
 Clearing a pile of six objects into a bin (25 new piles, at most 2 grasps per object): B0 put 67% in the bin at 19.0 s per object, AnyGrasp++ 51% at 29.6 s. In a pile my ranking, learned on single objects, picks worse grasps than GSNet's own score.
 
@@ -76,6 +85,8 @@ python scripts/run_pile.py run $L --seeds 500:525 --out results/sort_test --meth
 python scripts/run_pile.py run $L --seeds 500:525 --out results/sort_test --method agpp_sort --pile-model results/sort_train/rank_pile.pkl --queue /root/detq
 MUJOCO_GL=egl python scripts/render_pile.py --runs results/sort_test --tags easy500,medium501,hard500 --out results/sort_videos --queue /root/detq --methods b0,agpp_sort --pile-model results/sort_train/rank_pile.pkl
 ```
+
+Final test (the scenes, then every method): `OUT=results/final TAGS=$(cat results/train/new_test_tags.txt) bash gpu/final_run.sh`.
 
 For the fresh scenes, make them with `run_b0.py scenes --seeds 6:12 --out results/m045_fresh` and run the same steps on that folder (`--run results/m045_fresh` for `run_m3.py`).
 

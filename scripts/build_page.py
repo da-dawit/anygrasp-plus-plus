@@ -52,6 +52,30 @@ def results():
     ]
 
 
+FINAL = "results/final"        # seeds 12-17 for the ten objects, the kept-aside half of the 21 others (final.sh)
+
+
+def final():
+    """The same methods on the final scenes, nothing tuned on them."""
+    good = lambda r: bool(r.get("success"))        # noqa: E731
+    two = lambda d: b0_level(os.path.join(FINAL, d, "two.jsonl"))      # noqa: E731
+    run = lambda d, p: [r for r in rows(os.path.join(FINAL, d, p)) if "error" not in r]      # noqa: E731
+    if not os.path.exists(os.path.join(FINAL, "main", "agpp", "parts.jsonl")):
+        return None
+    return [
+        dict(name="Detector alone: one grasp, 2 s hold",
+             main=cell(two("main"), good, lambda r: r["t_all"]), new=cell(two("new"), good, lambda r: r["t_all"])),
+        dict(name="Detector, next grasp at once when the lift fails (up to 3)",
+             main=cell(run("main", "b0_next/parts.jsonl"), good, lambda r: r["t"]),
+             new=cell(run("new", "b0_next/parts.jsonl"), good, lambda r: r["t"])),
+        dict(name="AnyGrasp++ at the midpoint: test lift, set down, new image, one regrasp",
+             main=cell(run("main", "m3/agpp_parts.jsonl"), good), new=cell(run("new", "m3/agpp_parts.jsonl"), good)),
+        dict(name="AnyGrasp++ now (up to 3 grasps)", ours=True,
+             main=cell(run("main", "agpp/parts.jsonl"), good, lambda r: r["t"]),
+             new=cell(run("new", "agpp/parts.jsonl"), good, lambda r: r["t"])),
+    ]
+
+
 def explorer():
     """Every development scene: the detector's grasp and what AnyGrasp++ did."""
     b0 = {r["tag"]: r["outcome"] for r in csv.DictReader(open("results/b0_m045_v2/candidates.csv"))
@@ -122,7 +146,7 @@ def sort():
 
 def main():
     data = dict(videos=load("results/videos/manifest.json", []), vdir="../results/videos/",
-                results=results(), explorer=explorer(), repro=load(os.path.join(R, "reproduction.json")), pile=pile(),
+                results=results(), final=final(), explorer=explorer(), repro=load(os.path.join(R, "reproduction.json")), pile=pile(),
                 sort=sort(),
                 gallery=[dict(name=r["name"], source=r["source"])
                          for r in csv.DictReader(open("results/objects/final_set.csv"))])
