@@ -45,6 +45,9 @@ results/videos/*__b0.mp4
 results/videos/*__agpp.mp4
 results/videos/*__b0.json
 results/videos/*__agpp.json
+# the two clips scripts/report_figures.py takes the frames of the report's Fig. 1 from
+!results/videos/048_hammer__s8__k0__b0.mp4
+!results/videos/048_hammer__s8__k0__agpp.mp4
 
 # December notes, kept local
 docs/decisions/

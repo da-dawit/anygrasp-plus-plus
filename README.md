@@ -48,6 +48,7 @@ Quick run (a few seconds, no GPU, no assets): the final test's main table, the t
 
 ```bash
 python scripts/final_results.py    # prints the tables, writes results/final/fig_final.png
+python scripts/report_figures.py   # the report's other figures (needs ffmpeg for the video frames)
 ```
 
 Seeds: each scene comes from its seed (`--seeds`), the ranking's trees use `random_state=0`, and the intervals resample objects with seed 0.
