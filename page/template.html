@@ -65,7 +65,7 @@
     <table class="table is-fullwidth is-narrow status">
       <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
       <tbody>
-        <tr><td>Scene and objects</td><td>done</td><td>10 objects from Google Scanned Objects and YCB, each with a dense core that moves the CoM by 0&ndash;8&nbsp;cm, plus 21 other scanned objects</td></tr>
+        <tr><td>Scene and objects</td><td>done</td><td>9 objects from Google Scanned Objects and YCB (a tenth, the drill, can&rsquo;t hide the largest shift at 0.45&nbsp;kg), each with a dense core that moves the CoM by 0&ndash;8&nbsp;cm, plus 42 other scanned objects</td></tr>
         <tr><td>Camera</td><td>done</td><td>D435 depth model with stereo noise, shadows and 1&nbsp;mm steps</td></tr>
         <tr><td>Detector</td><td>done</td><td>GSNet on a rented GPU, cached per scene</td></tr>
         <tr><td>Robot and B0</td><td>done</td><td>torque-controlled Panda, 70&nbsp;N gripper with rubber pads, lift, carry, place</td></tr>
@@ -73,7 +73,7 @@
         <tr><td>Lift and recovery</td><td>done</td><td>wrist sensor with noise, tip-up, next grasp without a reset</td></tr>
         <tr><td>Clearing a pile</td><td>done</td><td>25 new piles of six objects; the detector alone does better here (below)</td></tr>
         <tr><td>Sorting a pile</td><td>done</td><td>90 new piles of twelve objects into three boxes; AnyGrasp++ sorts more (below)</td></tr>
-        <tr><td>Final test</td><td>done</td><td>new seeds for the ten objects, and the 21 objects&rsquo; second half, kept aside (below)</td></tr>
+        <tr><td>Final test</td><td>done</td><td>new seeds for the nine objects, and the 21 objects kept aside, kept aside (below)</td></tr>
       </tbody>
     </table>
   </div>
@@ -92,22 +92,22 @@
   <div class="container is-max-desktop">
     <h2 class="title is-3">Results</h2>
     <div class="content">
-      <p>Development scenes: the ten objects (270 scenes) and the first half of the 21 other objects (210 scenes).
+      <p>Development scenes: the nine objects (270 scenes) and the first half of the 21 other objects (210 scenes).
         A pick counts when the object ends up in the bin without turning more than 10&deg; in the hand. Time is robot
         time in the simulation, from the first reach until the hand lets go. I tuned the method on these scenes, so
         the final test below came out lower.</p>
     </div>
     <div class="table-container"><table class="table is-fullwidth is-narrow results" id="results-table"></table></div>
     <div class="content" id="final-text">
-      <p>Final test, run once after the method was frozen: the ten objects on seeds 12 to 17, which I had not used
+      <p>Final test, run once after the method was frozen: the nine objects on seeds 12 to 17, which I had not used
         before (270 scenes), and the second half of the 21 other objects, kept aside until now (210 scenes). Same
         methods and settings as above.</p>
     </div>
     <div class="table-container"><table class="table is-fullwidth is-narrow results" id="final-table"></table></div>
     <div class="content" id="final-after">
       <p>AnyGrasp++ came out 4 points lower than on the development scenes on both sets, 67% and 50%. It is ahead of
-        the detector with fast next grasps by 28 points on the ten objects and 17 on the others (95% intervals 21 to
-        36 and 9 to 25), and ahead of my midpoint version by 18 and 20.</p>
+        the detector with fast next grasps by 28 points on the nine objects and 17 on the others (95% intervals
+        resampling objects, 14 to 43 and 6 to 28), and ahead of my midpoint version by 18 and 20.</p>
     </div>
     <figure class="fig"><img src="../results/midpoint/fig_physics.png" alt="Friction model check" style="max-width: 520px;">
       <figcaption class="caption">Each B0 grasp, by its lever arm divided by the slip distance d* of the contact patch
@@ -319,10 +319,10 @@ MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --
     "<tr><th>Success</th><th>Time</th><th>Success</th><th>Time</th></tr></thead><tbody>" +
     rows.map(r => `<tr${r.ours ? " class='ours'" : ""}><td>${r.name}</td><td>${pc(r.main)}</td><td>${ts(r.main)}</td>` +
       `<td>${pc(r.new)}</td><td>${ts(r.new)}</td></tr>`).join("") + "</tbody>";
-  document.getElementById("results-table").innerHTML = table(D.results, "The ten objects", "21 other objects");
+  document.getElementById("results-table").innerHTML = table(D.results, "The nine objects", "21 other objects");
   if (D.final) {
     document.getElementById("final-table").innerHTML =
-      table(D.final, "The ten objects, new seeds", "The 21 objects&rsquo; kept-aside half");
+      table(D.final, "The nine objects, new seeds", "The 21 kept-aside objects");
   } else {
     ["final-text", "final-table", "final-after"].forEach(i => document.getElementById(i).style.display = "none");
   }

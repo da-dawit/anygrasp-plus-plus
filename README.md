@@ -12,16 +12,16 @@ Final project for DA434 (Embodied Intelligence), Dawit Chun. Simulated in MuJoCo
 
 Development scenes, at most 3 grasps. Time is robot time per scene in the simulation.
 
-| | 10 objects (270 scenes) | 21 other objects (210 scenes) |
+| | 9 objects (270 scenes) | 21 other objects (210 scenes) |
 |---|---|---|
 | B0 (GSNet's best reachable grasp) | 36%, 12.8 s | 25%, 9.5 s |
 | B0, next grasp right away when the lift fails | 46%, 20.4 s | 31%, 15.8 s |
 | AnyGrasp++ at the midpoint | 52% | 30% |
 | AnyGrasp++ now | 71%, 17.9 s | 54%, 18.7 s |
 
-I tuned it on these scenes. The final test, run once after the method was frozen, uses seeds 12-17 for the ten objects and the second half of the 21 other objects, kept aside until then:
+I tuned it on these scenes. The final test, run once after the method was frozen, uses seeds 12-17 for the nine objects and the second half of the 21 other objects, kept aside until then:
 
-| | 10 objects, new seeds (270 scenes) | 21 kept-aside objects (210 scenes) |
+| | 9 objects, new seeds (270 scenes) | 21 kept-aside objects (210 scenes) |
 |---|---|---|
 | B0 (GSNet's best reachable grasp) | 35%, 12.9 s | 21%, 10.8 s |
 | B0, next grasp right away when the lift fails | 39%, 20.7 s | 33%, 16.9 s |
@@ -43,6 +43,14 @@ conda create -n da434 python=3.12 && conda activate da434
 pip install -r requirements.txt
 bash scripts/setup_assets.sh    # Franka model
 ```
+
+Quick run (a few seconds, no GPU, no assets): the final test's main table, the thresholds from the proposal, the failure modes and the main figure, from the saved results in `results/final` and `results/sort/final`.
+
+```bash
+python scripts/final_results.py    # prints the tables, writes results/final/fig_final.png
+```
+
+Seeds: each scene comes from its seed (`--seeds`), the ranking's trees use `random_state=0`, and the intervals resample objects with seed 0.
 
 The GSNet weights can't be redistributed. Get `minkuresunet_realsense.tar` from github.com/graspnet/graspness_unofficial and put it in `assets/weights/`. On the GPU machine, copy `gpu/` over and run `bash setup_gpu.sh` (about 15 min the first time).
 
