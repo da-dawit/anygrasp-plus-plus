@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from anygrasp_pp import physics as P  # noqa: E402
-from anygrasp_pp.contact_rig import (build_xml, grid_points, grip_target, GRID_N, PAD_HALF, PAD_CENTRE_Z,  # noqa: E402
+from anygrasp_pp.contact_rig import (build_xml, grid_points, grip_target, GRID_N, PAD_HALF, PAD_CENTER_Z,  # noqa: E402
                                      CONTACT)
 
 E_RUBBER = 3.0e6          # Pa
@@ -74,7 +74,7 @@ def squeeze(contact, shape="box", size=(0.10, 0.02, 0.02), yaw_deg=0.0, fixed=Tr
         g = c.geom1 if b1 == left else c.geom2
         mujoco.mj_contactForce(m, d, i, f6)
         r = m.geom_pos[g]                                 # pad point position in the finger frame
-        out.append((r[0], r[2] - PAD_CENTRE_Z, -c.dist, f6[0]))
+        out.append((r[0], r[2] - PAD_CENTER_Z, -c.dist, f6[0]))
     return np.array(sorted(out))
 
 

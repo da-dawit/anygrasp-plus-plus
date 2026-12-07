@@ -20,6 +20,8 @@ import run_m3 as M3  # noqa: E402
 import run_pile as P  # noqa: E402
 
 RV.LABEL.setdefault("agpp_pile", "AnyGrasp++")
+RV.LABEL.setdefault("agpp_sort", "AnyGrasp++")
+WIDE = dict(lookat=(0.25, 0.0, 0.08), distance=2.05, azimuth=150.0, elevation=-36.0)   # tote and all three boxes
 
 
 class Film(RV.Film):
@@ -44,10 +46,13 @@ def film(job):
     done = path.replace(".mp4", ".json")
     if os.path.exists(done) and os.path.exists(path):
         return json.load(open(done))
+    sorting = "setup" in np.load(os.path.join(runs, "piles", tag + ".npz")).files
+    if sorting:
+        RV.RPL.CAM.update(WIDE)
     f = Film(path, RV.LABEL[kind])
     M3.FRAME_HOOK = f
     r = P.clear((os.path.join(runs, "piles", tag + ".npz"), runs, kind))
-    text = f"{r.get('cleared', 0)} of {r.get('n', 0)} in the bin"
+    text = f"{r.get('cleared', 0)} of {r.get('n', 0)} " + ("in their boxes" if sorting else "in the bin")
     f.close(text, r.get("cleared", 0) == r.get("n", -1))
     out = dict(tag=tag, kind=kind, cleared=r.get("cleared"), n=r.get("n"), picks=len(r.get("picks", [])),
                t=round(f.now, 1), video=os.path.basename(path), error=r.get("error"))
@@ -61,15 +66,20 @@ def main():
     ap.add_argument("--tags", required=True)
     ap.add_argument("--out", default="results/pile_videos")
     ap.add_argument("--queue", required=True)
-    ap.add_argument("--tables", required=True)
+    ap.add_argument("--tables", default=None, help="the single-object ranking's tables, for agpp_pile")
+    ap.add_argument("--pile-model", default=None, help="rank_pile.py's saved trees, for agpp_sort")
     ap.add_argument("--dev", default="results/pool_ref,results/pool_det,results/pool_ref_new")
     ap.add_argument("--methods", default="b0,agpp_pile", help="the two runs side by side, left first")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     P.QUEUE = a.queue
-    parts = [np.load(os.path.join(a.tables, f"tab_{r.replace('results/', '').replace('/', '_')}.npz"))
-             for r in a.dev.split(",")]
-    P.TAB = {k: np.concatenate([q[k] for q in parts]) for k in ("X", "C", "y", "name")}     # clear() fits each pile's ranking
+    if a.tables:
+        parts = [np.load(os.path.join(a.tables, f"tab_{r.replace('results/', '').replace('/', '_')}.npz"))
+                 for r in a.dev.split(",")]
+        P.TAB = {k: np.concatenate([q[k] for q in parts]) for k in ("X", "C", "y", "name")}   # clear() fits each pile's ranking
+    if a.pile_model:
+        import pickle
+        P.PILE_MODEL = pickle.load(open(a.pile_model, "rb"))
     manifest = []
     for tag in a.tags.split(","):
         objs = json.loads(str(np.load(os.path.join(a.runs, "piles", tag + ".npz"))["objects"]))

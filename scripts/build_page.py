@@ -91,9 +91,39 @@ def pile():
     return dict(piles=len(tags), objects=6, rows=out, videos=load("results/pile_videos/manifest.json", []))
 
 
+SORT = "results/sort/final"
+SORT_METHODS = (("b0", "Detector alone"), ("agpp_sort", "AnyGrasp++"))
+LEVELS = ("easy", "medium", "hard")
+
+
+def sort():
+    """Sorting piles of 12 into three boxes, per level, on the piles every method finished."""
+    runs = {m: {r["tag"]: r for r in rows(os.path.join(SORT, m + ".jsonl")) if "error" not in r} for m, _ in SORT_METHODS}
+    runs = {m: v for m, v in runs.items() if v}
+    if not runs:
+        return None
+    tags = sorted(set.intersection(*[set(v) for v in runs.values()]))
+    out = []
+    for m, name in SORT_METHODS:
+        if m not in runs:
+            continue
+        row = dict(name=name, ours=m != "b0")
+        for lv in LEVELS + ("all",):
+            R = [runs[m][t] for t in tags if lv == "all" or t.startswith(lv)]
+            c, n = sum(r["cleared"] for r in R), sum(r["n"] for r in R)
+            row[lv] = dict(piles=len(R), ok=c, n=n, t=sum(r["t"] for r in R) / max(c, 1),
+                           think=sum(r["wait"] for r in R) / max(c, 1),
+                           wrong=sum(w == "wrong box" for r in R for w in r["where"]),
+                           picks=sum(len(r["picks"]) for r in R) / max(c, 1))
+        out.append(row)
+    return dict(piles={lv: sum(t.startswith(lv) for t in tags) for lv in LEVELS}, objects=12, rows=out,
+                videos=load("results/sort_videos/manifest.json", []))
+
+
 def main():
     data = dict(videos=load("results/videos/manifest.json", []), vdir="../results/videos/",
                 results=results(), explorer=explorer(), repro=load(os.path.join(R, "reproduction.json")), pile=pile(),
+                sort=sort(),
                 gallery=[dict(name=r["name"], source=r["source"])
                          for r in csv.DictReader(open("results/objects/final_set.csv"))])
     html = open("page/template.html").read()

@@ -23,6 +23,8 @@ I tuned it on these scenes, so expect the final test (new seeds, and objects kep
 
 Clearing a pile of six objects into a bin (25 new piles, at most 2 grasps per object): B0 put 67% in the bin at 19.0 s per object, AnyGrasp++ 51% at 29.6 s. In a pile my ranking, learned on single objects, picks worse grasps than GSNet's own score.
 
+Sorting a pile of twelve smaller objects into three boxes by type (90 new piles at three levels, at most 2 grasps per object): B0 sorted 70% at 23.5 s per object, AnyGrasp++ 82% at 22.8 s (arm and computing). This version ranks GSNet's grasps with trees learned from tries in other piles, skips grasps that run into the cloud or can't reach the object's box, adds its own grasps where GSNet has none, and lifts without the weight check.
+
 ## Running it
 
 You need conda and ffmpeg. GSNet needs a Linux machine with an NVIDIA GPU.
@@ -58,6 +60,21 @@ MUJOCO_GL=egl python scripts/run_pile.py piles $P --objects results/objects/fina
 python gpu/detect_grasps.py --detector gsnet --scenes results/pile_final/scenes --out results/pile_final/cache
 python scripts/run_pile.py run $P --method b0 --queue /root/detq
 python scripts/run_pile.py run $P --method agpp_pile --queue /root/detq
+```
+
+Sorting (test piles: seeds 500-524 and 600-624, the first 15 piles of each level):
+
+```bash
+L="--level easy,medium,hard"; O="--objects results/objects/final_set.csv,results/train/new_dev.csv"
+MUJOCO_GL=egl python scripts/run_pile.py piles $L $O --seeds 100:130 --out results/sort_train
+MUJOCO_GL=egl python scripts/run_pile.py piles $L $O --seeds 500:525 --out results/sort_test
+python gpu/detect_grasps.py --detector gsnet --scenes results/sort_train/scenes --out results/sort_train/cache   # same for sort_test
+python scripts/run_pile_pool.py $L --seeds 100:130 --out results/sort_train            # tries in the training piles
+python scripts/run_pile_pool.py $L --seeds 100:130 --out results/sort_train --go-on    # the stopped ones again, lifting on
+python scripts/rank_pile.py --pools results/sort_train/pool.jsonl --go results/sort_train/pool_go.jsonl --straight --save results/sort_train/rank_pile.pkl
+python scripts/run_pile.py run $L --seeds 500:525 --out results/sort_test --method b0 --queue /root/detq
+python scripts/run_pile.py run $L --seeds 500:525 --out results/sort_test --method agpp_sort --pile-model results/sort_train/rank_pile.pkl --queue /root/detq
+MUJOCO_GL=egl python scripts/render_pile.py --runs results/sort_test --tags easy500,medium501,hard500 --out results/sort_videos --queue /root/detq --methods b0,agpp_sort --pile-model results/sort_train/rank_pile.pkl
 ```
 
 For the fresh scenes, make them with `run_b0.py scenes --seeds 6:12 --out results/m045_fresh` and run the same steps on that folder (`--run results/m045_fresh` for `run_m3.py`).

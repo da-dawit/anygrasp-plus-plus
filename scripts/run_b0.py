@@ -65,9 +65,10 @@ def _phase(name):
         FRAME_HOOK.phase = name
 
 
-def feasible(r, mass=MASS_KG):
+def feasible(r, mass=MASS_KG, scale=1.0):
     """Can this object hide the largest shift at this mass (core no denser than tungsten, shell >= 100 g)?"""
-    return O.build(os.path.join(MODELS[r["source"]], r["name"]), collision=COLLISION, mass=mass)["core"] is not None
+    return O.build(os.path.join(MODELS[r["source"]], r["name"]), collision=COLLISION, mass=mass,
+                   scale=scale)["core"] is not None
 
 
 def trials(final_set, seeds=range(SEEDS)):

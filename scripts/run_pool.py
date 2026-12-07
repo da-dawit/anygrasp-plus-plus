@@ -82,6 +82,18 @@ def features(c, obj, prior, mass, parent_width):
                 depth=c["depth"], n_left=info["n_left"], n_right=info["n_right"])
 
 
+
+_WORLD = [None, None, None, None]
+
+
+def world_cloud(scene):
+    """The image's scene cloud in the world frame, kept for the last image: every object of an image is checked
+    against it (keyed by the arrays themselves, held here, so a new image can't match)."""
+    key = (scene["scene_points"], scene["R_wc"], scene["p_wc"])
+    if any(a is not b for a, b in zip(_WORLD, key)):
+        _WORLD[:] = [*key, scene["scene_points"] @ scene["R_wc"].T + scene["p_wc"]]
+    return _WORLD[3]
+
 def pool(scene, grasps, mass=B.MASS_KG, n_parents=N_PARENTS, kind="refined"):
     """Checked grasps of one image with their features, and the object's cloud (world frame)."""
     Rw, tw = S.grasps_to_world(grasps, scene["R_wc"], scene["p_wc"])
@@ -89,7 +101,7 @@ def pool(scene, grasps, mass=B.MASS_KG, n_parents=N_PARENTS, kind="refined"):
     obj = M2.object_points(scene["points"] @ scene["R_wc"].T + scene["p_wc"])
     if len(obj) < 10 or (len(ok) == 0 and kind not in ("sampled", "wide")):
         return [], obj
-    scene_w = scene["scene_points"] @ scene["R_wc"].T + scene["p_wc"]
+    scene_w = world_cloud(scene)
     args = (Rw[ok], tw[ok]), grasps[ok, 0], grasps[ok, 3], grasps[ok, 2], obj, scene_w
     cands = []
     if kind in ("as_detected", "both"):

@@ -44,6 +44,18 @@ def voxel_down(pts, v):
     return pts[idx]
 
 
+
+_SCENE = {}
+
+
+def scene_down(pts, v):
+    """voxel_down of an image's scene cloud, which every object of the image checks its grasps against. The result
+    for the last cloud is kept per voxel size, keyed by the array itself (held here, so a new cloud can't match)."""
+    last = _SCENE.get(v)
+    if last is None or last[0] is not pts:
+        _SCENE[v] = last = (pts, voxel_down(pts, v))
+    return last[1]
+
 def top_z(obj_pts, center, c_h, n_h, half_w):
     """Highest cloud point in the footprint of the closed fingers around `center` (horizontal)."""
     rel = obj_pts[:, :2] - center[:2]
@@ -53,7 +65,7 @@ def top_z(obj_pts, center, c_h, n_h, half_w):
 
 def thickness(obj_pts, R, t, depth, height):
     """Thickness of the part between the fingers, along the closing axis, from the cloud. Only the connected run
-    of points around the grasp center counts, so a neighbouring part of the same object doesn't make it look
+    of points around the grasp center counts, so a neighboring part of the same object doesn't make it look
     thicker. Returns (thickness, offset of its middle along the closing axis, points in it)."""
     q = (obj_pts - t) @ R
     sel = (np.abs(q[:, 2]) < max(height, 2 * RB.PAD_HALF) / 2) & (q[:, 0] > depth - FINGER_L) & (q[:, 0] < depth) \
@@ -146,7 +158,7 @@ def candidates(grasps_w, scores, depths, heights, obj_pts, scene_pts, target=Non
     """Detector grasps (world frame, already filtered by approach angle) -> checked grasps, unmoved and (if a
     target is given) moved toward it along the same part. Duplicates (same spot within 1 cm and closing axis
     within 15 deg) dropped."""
-    cloud_vox, cloud_fine = voxel_down(scene_pts, VOXEL), voxel_down(scene_pts, SWEEP_VOXEL)
+    cloud_vox, cloud_fine = scene_down(scene_pts, VOXEL), scene_down(scene_pts, SWEEP_VOXEL)
     out, why = [], {}
     order = np.argsort(-scores)[:n_parents]
     for i in order:
@@ -238,7 +250,7 @@ def refine(R, t, depth, height, obj_pts, cloud_vox, cloud_fine, mode="level"):
 
 def refined(grasps_w, scores, depths, heights, obj_pts, scene_pts, n_parents=200, modes=("level", "down")):
     """Refined versions of the best scored detector grasps, near duplicates dropped."""
-    cloud_vox, cloud_fine = voxel_down(scene_pts, VOXEL), voxel_down(scene_pts, SWEEP_VOXEL)
+    cloud_vox, cloud_fine = scene_down(scene_pts, VOXEL), scene_down(scene_pts, SWEEP_VOXEL)
     out = []
     for i in np.argsort(-scores)[:n_parents]:
         for mode in modes:
@@ -264,7 +276,7 @@ S_DEPTH, S_HEIGHT = 0.03, 0.02           # depth and finger height in graspnet's
 def sampled(obj_pts, scene_pts):
     """Straight-down grasps on a grid over the visible object, at every yaw where the part fits between the fingers.
     Each one goes as deep as the table and the palm allow."""
-    cloud_fine = voxel_down(scene_pts, SWEEP_VOXEL)
+    cloud_fine = scene_down(scene_pts, SWEEP_VOXEL)
     obj = voxel_down(obj_pts, 0.003)
     cells = np.unique(np.floor(obj[:, :2] / GRID).astype(int), axis=0)
     out = []

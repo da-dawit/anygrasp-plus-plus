@@ -17,8 +17,8 @@ FRANKA = ROOT / "assets" / "menagerie" / "franka_emika_panda"
 
 BOX_HALF = (0.10, 0.02, 0.02)   # default object half sizes [m]
 X_HIDDEN = 0.09                 # where the hidden weight sits along the long axis [m]
-PAD_CENTRE_Z = 0.0445           # pad center along the finger's z axis (Menagerie fingertip_pad_collision_1)
-PAD_Z = 0.0584 + PAD_CENTRE_Z   # hand origin -> pad center along the hand's z axis [m]
+PAD_CENTER_Z = 0.0445           # pad center along the finger's z axis (Menagerie fingertip_pad_collision_1)
+PAD_Z = 0.0584 + PAD_CENTER_Z   # hand origin -> pad center along the hand's z axis [m]
 PAD_HALF = 0.0085               # half side of the fingertip face [m] (Menagerie: 17 x 17 mm)
 PAD_FACE_Y = 0.0                # fingertip face in the finger frame (Menagerie's protruding pads end at y = 0)
 GRID_N = 4                      # grid pad: GRID_N x GRID_N points at the cell centers of the face
@@ -61,10 +61,10 @@ def _pad_geoms(pads):
         return "".join(f'<geom class="pad" type="box" size="{s}" pos="{p}"/>' for s, p in boxes)
     if pads == "point":
         r = 0.008
-        return f'<geom class="pad" type="sphere" size="{r}" pos="0 {PAD_FACE_Y + r} {PAD_CENTRE_Z}"/>'
+        return f'<geom class="pad" type="sphere" size="{r}" pos="0 {PAD_FACE_Y + r} {PAD_CENTER_Z}"/>'
     if pads == "grid":
         return "".join(f'<geom class="pad" type="sphere" size="{GRID_R}" '
-                       f'pos="{x:.6f} {PAD_FACE_Y + GRID_R} {PAD_CENTRE_Z + z:.6f}"/>' for x, z in grid_points())
+                       f'pos="{x:.6f} {PAD_FACE_Y + GRID_R} {PAD_CENTER_Z + z:.6f}"/>' for x, z in grid_points())
     raise ValueError(pads)
 
 

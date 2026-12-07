@@ -146,19 +146,21 @@ def object_xml(tag, model_dir, ob, shift, pos, R, collision="vhacd", mu=MU, pads
     pos, R: pose of the mesh frame in the world. The inertial is explicit, so geoms carry no mass."""
     p = ob["props"][shift]
     I = p["inertia"]
+    size = ob.get("scale", 1.0)
+    sc = f' scale="{size:g} {size:g} {size:g}"' if size != 1.0 else ""
     coll_dir = O.collision_dir(model_dir, collision)
     pieces = sorted((f for f in os.listdir(coll_dir) if f.startswith("model_collision_") and f.endswith(".obj")),
                     key=lambda f: int(f.rsplit("_", 1)[1].split(".")[0]))
     assets = [f'<texture type="2d" name="{tag}_tex" file="{os.path.join(model_dir, "texture.png")}"/>',
               f'<material name="{tag}_mat" texture="{tag}_tex" specular="0.3" shininess="0.3"/>',
-              f'<mesh name="{tag}_vis" file="{os.path.join(model_dir, "model.obj")}"/>']
+              f'<mesh name="{tag}_vis" file="{os.path.join(model_dir, "model.obj")}"{sc}/>']
     geoms = [f'<geom name="{tag}_vis" type="mesh" mesh="{tag}_vis" material="{tag}_mat" contype="0" conaffinity="0" '
              f'group="2" mass="0"/>']
     fr = f'{mu} {object_mu3(pads, mu, A_PAD)} 0.0001'
     extra = (f' solref="{contact["solref"]}"' if contact.get("solref") else "") + \
             (f' solimp="{contact["solimp"]}"' if contact.get("solimp") else "")
     for k, f in enumerate(pieces):
-        assets.append(f'<mesh name="{tag}_c{k}" file="{os.path.join(coll_dir, f)}"/>')
+        assets.append(f'<mesh name="{tag}_c{k}" file="{os.path.join(coll_dir, f)}"{sc}/>')
         geoms.append(f'<geom name="{tag}_c{k}" type="mesh" mesh="{tag}_c{k}" group="3" priority="1" condim="4" '
                      f'friction="{fr}"{extra} mass="0" rgba="0.35 0.55 0.85 1"/>')
     q = _quat_wxyz(R)
@@ -174,13 +176,18 @@ BIN_CENTER = PICK + np.array([0.0, 0.52, 0.0])   # outside the camera crop; a 40
 BIN_INNER, BIN_WALL_H, BIN_WALL_T = 0.40, 0.10, 0.01
 
 
-def bin_geoms():
-    c, h, t, w = BIN_CENTER, BIN_WALL_H, BIN_WALL_T, BIN_INNER / 2
-    walls = [((c[0], c[1] - w - t / 2), (w + t, t / 2)), ((c[0], c[1] + w + t / 2), (w + t, t / 2)),
-             ((c[0] - w - t / 2, c[1]), (t / 2, w)), ((c[0] + w + t / 2, c[1]), (t / 2, w))]
-    return "\n".join(f'<geom name="bin{k}" type="box" pos="{p[0]:.4f} {p[1]:.4f} {TABLE_Z + h / 2:.4f}" '
-                     f'size="{s[0]:.4f} {s[1]:.4f} {h / 2:.4f}" rgba="0.3 0.45 0.6 1"/>'
-                     for k, (p, s) in enumerate(walls))
+def bin_geoms(bins=None):
+    """Walls of the bin, or of each box in bins: dicts with center (x, y), inner side, wall height and color."""
+    if bins is None:
+        bins = [dict(center=BIN_CENTER[:2], inner=BIN_INNER, wall=BIN_WALL_H, rgba="0.3 0.45 0.6 1", name="bin")]
+    out = []
+    for b in bins:
+        c, h, t, w = b["center"], b["wall"], BIN_WALL_T, b["inner"] / 2
+        walls = [((c[0], c[1] - w - t / 2), (w + t, t / 2)), ((c[0], c[1] + w + t / 2), (w + t, t / 2)),
+                 ((c[0] - w - t / 2, c[1]), (t / 2, w)), ((c[0] + w + t / 2, c[1]), (t / 2, w))]
+        out += [f'<geom name="{b["name"]}{k}" type="box" pos="{p[0]:.4f} {p[1]:.4f} {TABLE_Z + h / 2:.4f}" '
+                f'size="{s[0]:.4f} {s[1]:.4f} {h / 2:.4f}" rgba="{b["rgba"]}"/>' for k, (p, s) in enumerate(walls)]
+    return "\n".join(out)
 
 
 BIN_REST_Z = 0.25        # an object resting in the bin has its CoM below this (rim 0.10 m; a 29 cm figure standing: 0.16)
@@ -193,8 +200,17 @@ def in_bin(p, free_of_hand=True):
                 and p[2] < TABLE_Z + BIN_REST_Z and free_of_hand)
 
 
+def which_box(p, bins):
+    """Index of the box in bins whose footprint holds the CoM p resting low enough, or -1."""
+    for i, b in enumerate(bins):
+        c, w = b["center"], b["inner"] / 2
+        if abs(p[0] - c[0]) < w and abs(p[1] - c[1]) < w and p[2] < TABLE_Z + BIN_REST_Z:
+            return i
+    return -1
+
+
 def scene_xml(object_snippets, timestep=0.002, impratio=10, contact=CONTACT, cam_pos=CAM_POS, cam_target=PICK,
-              robot=None, with_bin=False):
+              robot=None, with_bin=False, bins=None):
     x, y = look_at(cam_pos, cam_target)
     cr = np.asarray(cam_pos) + STEREO_BASELINE * x          # the D435's right imager
     assets = "\n".join(a for a, _ in object_snippets)
@@ -222,7 +238,7 @@ def scene_xml(object_snippets, timestep=0.002, impratio=10, contact=CONTACT, cam
             xyaxes="{x[0]:.9f} {x[1]:.9f} {x[2]:.9f} {y[0]:.9f} {y[1]:.9f} {y[2]:.9f}" fovy="{CAM_FOVY:.9f}"/>
 {bodies}
 {robot["body"] if robot else ""}
-{bin_geoms() if with_bin else ""}
+{bin_geoms(bins) if with_bin else ""}
   </worldbody>
 {"".join(robot[k] for k in ("tendon", "equality", "contact", "actuator")) if robot else ""}
 </mujoco>"""

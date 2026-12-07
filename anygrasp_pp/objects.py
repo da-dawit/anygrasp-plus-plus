@@ -140,21 +140,23 @@ def parts(occ, bridge=1, min_frac=0.02):
     return int((sizes >= min_frac * occ.sum()).sum())
 
 
-def build(model_dir, voxel=VOXEL, wall=WALL, collision="vhacd", mass=MASS):
-    """Everything about one object: solid voxels, principal frame, heavy-end core, properties per shift."""
-    occ, origin = occupancy(convex_pieces(model_dir, collision), voxel)
+def build(model_dir, voxel=VOXEL, wall=WALL, collision="vhacd", mass=MASS, scale=1.0):
+    """Everything about one object: solid voxels, principal frame, heavy-end core, properties per shift.
+    scale: the object made this much smaller or larger; its shifts scale with it, so props stay keyed by SHIFTS
+    (a shift of 0.08 on an object at scale 0.65 moves the CoM 5.2 cm)."""
+    occ, origin = occupancy([v * scale for v in convex_pieces(model_dir, collision)], voxel)
     idx = np.argwhere(occ)
     points = origin + voxel * idx
     c, axes = principal_frame(points)
     x = (points - c) @ axes[0]
     k = max(1, int(round(wall / voxel)))
     eroded = ndimage.binary_erosion(occ, iterations=k)[tuple(idx.T)]
-    core = choose_core(x, eroded, voxel, M=mass)
-    out = dict(occ=occ, origin=origin, points=points, centroid=c, axes=axes, core=core,
+    core = choose_core(x, eroded, voxel, s_max=max(SHIFTS) * scale, M=mass)
+    out = dict(occ=occ, origin=origin, points=points, centroid=c, axes=axes, core=core, scale=scale,
                length=np.ptp(x), volume=len(points) * voxel ** 3, parts=parts(occ))
     if core is not None:
         e = core["sign"] * axes[0]                   # unit vector toward the heavy end
         out["heavy_axis"] = e
-        out["props"] = {s: mass_properties(points, core, s, voxel, M=mass) for s in SHIFTS}
+        out["props"] = {s: mass_properties(points, core, s * scale, voxel, M=mass) for s in SHIFTS}
         out["shift_check"] = {s: float((out["props"][s]["com"] - c) @ e) for s in SHIFTS}
     return out

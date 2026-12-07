@@ -129,6 +129,36 @@
   </div>
 </section>
 
+<section class="section" id="sort">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Sorting a pile into three boxes</h2>
+    <div class="content">
+      <p>A bigger version of the pile test. Twelve objects, scaled to 65% so that twelve fit in reach (15 to
+        26&nbsp;cm long, still 0.45&nbsp;kg with the hidden weight), are dropped one at a time into a low tote under
+        the camera. The robot sorts them into three boxes by type: toys, kitchen and tools, and shoes. Which box an
+        object goes in is a fixed list, and each box has a fixed drop spot; no vision decides it. An object counts
+        only if it ends up in its own box.</p>
+      <p>There are three levels, <span id="sort-n"></span> piles each, not used while developing: easy (each object
+        on its most stable side, spread out in one layer), medium (on any side it can rest on, overlapping) and hard
+        (any orientation, all dropped onto one heap, objects standing and leaning on each other).</p>
+      <p>Every object again gets at most two grasps. AnyGrasp++ is set up differently here than for single objects.
+        It keeps GSNet&rsquo;s grasps but ranks them with trees learned from 1,917 tries in 81 training piles. It
+        skips a grasp if the hand would run into the cloud on the way down, or if the arm couldn&rsquo;t carry the
+        object to its box from it. When GSNet has no grasp left on an object, it samples its own straight-down grasps.
+        It lifts right away, without the weight check: in piles, stopping a lift cost more than it saved.</p>
+      <p>On the 90 test piles AnyGrasp++ sorted 885 of 1,080 objects and the detector alone 761 (82% vs 70%). It was
+        ahead on 59 piles and behind on 18. Most of the gain is on objects GSNet gives few or no grasps on: the frying
+        pan went from 25 to 52 of 67, the hammer from 29 to 48 of 63. The time per object is about the same: the arm
+        wastes less time on grasps that fail, and the computer spends more time choosing. The cutlery block is the one
+        object it does worse on (47 vs 56 of 65). The three clips are the first test pile of each level.</p>
+    </div>
+    <video id="sort-video" controls muted playsinline preload="metadata"></video>
+    <p class="caption" id="sort-caption"></p>
+    <div class="chips" id="sort-chips"></div>
+    <div class="table-container" style="margin-top: 1.25rem"><table class="table is-fullwidth is-narrow results" id="sort-table"></table></div>
+  </div>
+</section>
+
 <section class="section">
   <div class="container is-max-desktop">
     <h2 class="title is-3">All development scenes</h2>
@@ -302,6 +332,36 @@ MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --
       pshow(0);
     } else {
       pv.style.display = "none";
+    }
+  }
+
+  // sorting piles
+  const SO = D.sort;
+  if (!SO) {
+    document.getElementById("sort").style.display = "none";
+  } else {
+    const lv = ["easy", "medium", "hard"];
+    document.getElementById("sort-n").textContent = Math.min(...lv.map(l => SO.piles[l]));
+    const cell = x => `${x.ok} of ${x.n} (${Math.round(100 * x.ok / Math.max(x.n, 1))}%)`;
+    document.getElementById("sort-table").innerHTML = "<thead><tr><th>Method</th><th>Easy</th><th>Medium</th>" +
+      "<th>Hard</th><th>All</th><th>Wrong box</th><th>Time per object sorted (arm + computing)</th></tr></thead><tbody>" +
+      SO.rows.map(r => `<tr${r.ours ? " class='ours'" : ""}><td>${r.name}</td>` + lv.map(l => `<td>${cell(r[l])}</td>`).join("") +
+        `<td>${cell(r.all)}</td><td>${r.all.wrong}</td><td>${(r.all.t + r.all.think).toFixed(1)} s ` +
+        `(${r.all.t.toFixed(1)} + ${r.all.think.toFixed(1)})</td></tr>`).join("") + "</tbody>";
+    const sv = document.getElementById("sort-video"), sc = document.getElementById("sort-chips");
+    const scap = v => `${v.left.cleared} of ${v.left.n} sorted for the detector alone (left), ` +
+      `${v.right.cleared} of ${v.right.n} for AnyGrasp++ (right).`;
+    const sshow = i => { const v = SO.videos[i]; sv.src = "../results/sort_videos/" + v.video;
+      sv.poster = "../results/sort_videos/" + v.video.replace(".mp4", ".jpg");
+      document.getElementById("sort-caption").textContent = scap(v);
+      [...sc.children].forEach((c, j) => c.classList.toggle("active", j === i)); };
+    if (SO.videos.length) {
+      SO.videos.forEach((v, i) => { const b = document.createElement("button"); b.className = "chip";
+        b.innerHTML = `<img loading="lazy" src="../results/sort_videos/${v.video.replace(".mp4", ".jpg")}" alt=""><span>${v.tag.replace(/\d+$/, "")}</span>`;
+        b.onclick = () => { sshow(i); sv.play().catch(() => {}); }; sc.appendChild(b); });
+      sshow(0);
+    } else {
+      sv.style.display = "none";
     }
   }
 
