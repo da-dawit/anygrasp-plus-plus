@@ -7,6 +7,11 @@
     fig_sort.jpg       a hard sorting pile at the start
     fig_outcomes.pdf   what happened in every final-test scene, B0 and AnyGrasp++, by shift
     fig_contact.pdf    executed refined grasps: success against the weight's distance and against pad contact
+    fig_lift.pdf       the share of the weight in the hand during the first 2 cm of the lift, by what happened next
+
+fig_lift.pdf reads lift_share.csv. To make that file again from the lift traces of run_pool.py (not in the repo):
+
+    python scripts/report_figures.py --lift-table
 
 Intervals are 95%, resampling objects, 4000 draws, seed 0, as in final_results.py.
 """
@@ -14,6 +19,7 @@ import csv
 import json
 import os
 import subprocess
+import sys
 import tempfile
 
 import matplotlib
@@ -145,7 +151,7 @@ def outcomes():
     fig.legend([h[i] for i in order], [lab[i] for i in order], loc="upper center", ncol=3, frameon=False,
                fontsize=6.5, handlelength=1.0, columnspacing=1.0, handletextpad=0.4)
     fig.tight_layout(rect=(0, 0.03, 1, 0.86))
-    fig.savefig(f"{F}/fig_outcomes.pdf")
+    fig.savefig(f"{F}/fig_outcomes.pdf", bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 
@@ -196,8 +202,69 @@ def contact(rng):
           f"B0 median distance {m:.1f} cm")
 
 
+LIFT = f"{F}/lift_share.csv"
+LIFT_H = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0)    # commanded height in the test lift [cm]
+W = 0.45 * 9.81                                          # weight of every main object [N]
+CUTS = ((1.0, 60), (2.0, 96))                            # run_lift.py: at this height [cm] at least this share [%]
+LIFT_GROUPS = (("Worked", "#009E73", "success"),
+               ("Turned in the carry", "#E69F00", "turned in hand"),
+               ("Not lifted", "#882255", "not lifted"))
+
+
+def lift_table():
+    """Share of the weight in the hand at each height of the 2 cm test lift (1 s, minimum-jerk), for every refined
+    grasp executed in the development scenes, from the force the wrist read without noise."""
+    rows = [r for line in open("results/pool_ref/parts.jsonl") for r in json.loads(line)["rows"]
+            if "success" in r and r.get("lever_arm_cm") is not None]
+    out, traces = [], {}
+    for r in rows:
+        if r["tag"] not in traces:
+            traces = {r["tag"]: np.load(f"results/pool_ref/traces/{r['tag']}.npz")}
+        tr = traces[r["tag"]][f"lift{r['k']}"]
+        t, share = tr[:, 0], tr[:, 3] / W
+        rise = t <= 1.0 + 1e-6
+        u = t[rise]
+        h = 2.0 * (10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5)
+        out.append([r["name"], r["outcome"]] + [f"{s:.3f}" for s in np.interp(LIFT_H, h, share[rise])])
+    with open(LIFT, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["name", "outcome"] + [f"share_{h}cm" for h in LIFT_H])
+        w.writerows(out)
+    print(f"{len(out)} lifts in {LIFT}")
+
+
+def lift():
+    rows = list(csv.DictReader(open(LIFT)))
+    plt.rcParams.update(STYLE)
+    fig, ax = plt.subplots(figsize=(3.45, 1.6))
+    for name, c, raw in LIFT_GROUPS:
+        S = 100 * np.array([[float(r[f"share_{h}cm"]) for h in LIFT_H] for r in rows if r["outcome"] == raw])
+        lo, mid, hi = np.percentile(S, (25, 50, 75), axis=0)
+        ax.fill_between(LIFT_H, lo, hi, color=c, alpha=0.22, lw=0)
+        ax.plot(LIFT_H, mid, color=c, lw=1.5, label=name)
+        i1, i2 = LIFT_H.index(CUTS[0][0]), LIFT_H.index(CUTS[1][0])
+        stop = (S[:, i1] < CUTS[0][1]) | (S[:, i2] < CUTS[1][1])
+        print(f"lift check stops {100 * stop.mean():.1f}% of {name.lower()} ({len(S)})")
+    for i, (h, s) in enumerate(CUTS):
+        ax.plot(h, s, marker="v", color="#222222", ms=5, ls="none", label="Lift check" if i == 0 else None)
+    ax.text(1.0, 60 - 8, "60% at 1 cm", ha="center", va="top", fontsize=6, color="#333333")
+    ax.text(2.0 - 0.04, 96 - 9, "96% at 2 cm", ha="right", va="top", fontsize=6, color="#333333")
+    ax.set(xlabel="Lift height (cm)", ylabel="Weight held (%)", xlim=(0.2, 2.08), ylim=(0, 108),
+           xticks=(0.5, 1.0, 1.5, 2.0), yticks=(0, 25, 50, 75, 100))
+    ax.yaxis.grid(True, lw=0.4, color="#dddddd")
+    ax.set_axisbelow(True)
+    fig.legend(loc="upper center", ncol=4, frameon=False, fontsize=6.5, handlelength=1.4, columnspacing=1.0,
+               handletextpad=0.4)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.savefig(f"{F}/fig_lift.pdf", bbox_inches="tight", pad_inches=0.02)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    if "--lift-table" in sys.argv:
+        lift_table()
+    lift()
     strip()
     objects()
     sort_scene()
