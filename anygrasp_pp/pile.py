@@ -18,7 +18,11 @@ T_DROP, T_REST = 0.8, 1.5
 STILL = 0.02, 0.2         # a pile is used only if every object is this still at the end [m/s, rad/s]
 CENTER = S.PICK[:2] + [-0.04, 0.0]        # middle of what the camera sees on the table [m]
 KEEP_X, KEEP_Y = (-0.27, 0.18), 0.26      # every object's CoM has to end this close to the pick center [m]
-GROW = 6                 # robot outline in the depth image grown by this [px]
+# The CoM rule alone let a long object end against the bin, whose wall is 31 cm from the pick center: in 7 of the 25
+# piles of Dec 5 an object got into or out of the bin without the hand. Piles now keep every point of every object
+# at least this far from the bin's outside [m]; the Dec 5 piles were made without it (run_pile.py --bin-gap 0).
+BIN_GAP = 0.10
+GROW = 6                # robot outline in the depth image grown by this [px]
 
 # Sorting piles: 12 objects made smaller so they fit in the arm's reach, three boxes, each object dropped over the
 # middle of its box. Which box an object goes in is a fixed list: the robot knows what it is holding (the segmented
@@ -89,6 +93,13 @@ def mesh_points(m, d, bodies):
             v = m.mesh_vert[m.mesh_vertadr[mid]:m.mesh_vertadr[mid] + m.mesh_vertnum[mid]]
             out.append(v @ d.geom_xmat[g].reshape(3, 3).T + d.geom_xpos[g])
     return np.concatenate(out)
+
+
+def bin_gap(pts):
+    """Smallest distance in x and y from these points to the outside of the bin [m], 0 for a point over it."""
+    half = S.BIN_INNER / 2 + S.BIN_WALL_T
+    out = np.maximum(np.abs(pts[:, :2] - S.BIN_CENTER[:2]) - half, 0.0)
+    return float(np.linalg.norm(out, axis=1).min())
 
 
 def yaw(a):
@@ -167,9 +178,10 @@ def drop(m, d, arm, obs, bodies, rng, level=None):
     return float(np.linalg.norm(v[:, :3], axis=1).max()), float(np.linalg.norm(v[:, 3:], axis=1).max())
 
 
-def make(objs, models, seed, tries=12, level=None, scale=1.0, bins=None):
+def make(objs, models, seed, tries=12, level=None, scale=1.0, bins=None, gap=0.0):
     """Pile the objects until they all end in the pick area. level: a sorting pile (LEVELS), whose objects must lie
-    entirely within EDGE. Returns (xml, qpos, qvel, info) or None."""
+    entirely within EDGE. gap: no point of an object closer than this to the bin [m]. Returns (xml, qpos, qvel, info)
+    or None."""
     import mujoco
     dirs = [os.path.join(models[o["source"]], o["name"]) for o in objs]
     obs = [O.build(p, collision="coacd", mass=float(os.environ.get("B0_MASS", O.MASS)), scale=scale) for p in dirs]
@@ -189,9 +201,10 @@ def make(objs, models, seed, tries=12, level=None, scale=1.0, bins=None):
         else:
             dx, dy = (np.array([d.xipos[b][:2] for b in bodies]) - S.PICK[:2]).T
             inside = dx.min() >= KEEP_X[0] and dx.max() <= KEEP_X[1] and np.abs(dy).max() <= KEEP_Y
-        if inside and v < STILL[0] and w < STILL[1]:
+        g = None if level else bin_gap(mesh_points(m, d, set(bodies)))
+        if inside and (level or g >= gap) and v < STILL[0] and w < STILL[1]:
             return text, d.qpos.copy(), d.qvel.copy(), dict(drop_try=k, speed=v, turn=w, time=d.time,
-                                                            top=top_z(m, d, set(bodies), S.PICK[:2], 0.3))
+                                                            top=top_z(m, d, set(bodies), S.PICK[:2], 0.3), bin_gap=g)
     return None
 
 

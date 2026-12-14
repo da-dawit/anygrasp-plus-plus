@@ -30,7 +30,7 @@ I tuned it on these scenes. The final test, run once after the method was frozen
 
 AnyGrasp++ came out 4 points lower than on the development scenes on both sets. The B0 rows here come from a timed version of B0; `run_b0.py` itself gets 33% and 20% on the same scenes.
 
-Clearing a pile of six objects into a bin (25 new piles, at most 2 grasps per object): B0 put 67% in the bin at 19.0 s per object, AnyGrasp++ 51% at 29.6 s. In a pile my ranking, learned on single objects, picks worse grasps than GSNet's own score.
+Clearing a pile of six objects into a bin (25 new piles, every object at least 10 cm from the bin, at most 2 grasps per object): B0 put 58% in the bin at 22.1 s per object, AnyGrasp++ 50% at 30.7 s. In a pile my ranking, learned on single objects, picks worse grasps than GSNet's own score. My first run of this test (67% vs 51%) let objects start against the bin wall, so I fixed the layout and ran it again on new piles; the old piles run again on Dec 14 give 62% vs 52%.
 
 Sorting a pile of twelve smaller objects into three boxes by type (90 new piles at three levels, at most 2 grasps per object): B0 sorted 70% at 23.5 s per object, AnyGrasp++ 82% at 22.8 s (arm and computing). This version ranks GSNet's grasps with trees learned from tries in other piles, skips grasps that run into the cloud or can't reach the object's box, adds its own grasps where GSNet has none, and lifts without the weight check.
 
@@ -62,7 +62,7 @@ export B0_MASS=0.45
 MUJOCO_GL=egl python scripts/run_b0.py scenes --out results/b0_m045_v2
 python gpu/detect_grasps.py --detector gsnet --scenes results/b0_m045_v2/scenes --out results/b0_m045_v2/cache
 python scripts/run_b0.py run --out results/b0_m045_v2          # B0
-python gpu/detect_service.py --queue /root/detq &               # GSNet for the regrasps
+while true; do python gpu/detect_service.py --queue /root/detq; sleep 1; done &   # GSNet for the regrasps (restarts after a CUDA error)
 python scripts/run_m3.py --policy agpp --out results/m3_dev     # AnyGrasp++ at the midpoint
 python scripts/run_pool.py --pool refined --out results/pool_ref # grasps the ranking learns from
 python scripts/run_lift.py --out results/lift_dev               # AnyGrasp++ now
@@ -73,12 +73,15 @@ python scripts/build_page.py
 Piles:
 
 ```bash
-P="--seeds 100:140 --out results/pile_final"
-MUJOCO_GL=egl python scripts/run_pile.py piles $P --objects results/objects/final_set.csv,results/train/new_dev.csv
-python gpu/detect_grasps.py --detector gsnet --scenes results/pile_final/scenes --out results/pile_final/cache
+O="--objects results/objects/final_set.csv,results/train/new_dev.csv"
+MUJOCO_GL=egl python scripts/run_pile.py piles --seeds 200:460 --out results/pile_gap $O
+python gpu/detect_grasps.py --detector gsnet --scenes results/pile_gap/scenes --out results/pile_gap/cache
+P="--seeds 200:429 --out results/pile_gap"    # the first 25 piles that settle with the 10 cm gap
 python scripts/run_pile.py run $P --method b0 --queue /root/detq
-python scripts/run_pile.py run $P --method agpp_pile --queue /root/detq
+python scripts/run_pile.py run $P --method agpp_pile --queue /root/detq --dev results/pool_ref,results/pool_det,results/pool_ref_new
 ```
+
+`piles --bin-gap 0 --seeds 100:140` makes the first piles (Dec 5), whose results are in `results/pile/final` (that run) and `results/pile/dec5_again` (the same piles run again on Dec 14 with the current code).
 
 Sorting (test piles: seeds 500-524 and 600-624, the first 15 piles of each level):
 

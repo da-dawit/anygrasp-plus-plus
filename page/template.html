@@ -71,7 +71,7 @@
         <tr><td>Robot and B0</td><td>done</td><td>torque-controlled Panda, 70&nbsp;N gripper with rubber pads, lift, carry, place</td></tr>
         <tr><td>Grasp checks and ranking</td><td>done</td><td>hand swept through the point cloud, IK for the whole path, ranking trained without the object being tested</td></tr>
         <tr><td>Lift and recovery</td><td>done</td><td>wrist sensor with noise, tip-up, next grasp without a reset</td></tr>
-        <tr><td>Clearing a pile</td><td>done</td><td>25 new piles of six objects; the detector alone does better here (below)</td></tr>
+        <tr><td>Clearing a pile</td><td>done</td><td>25 new piles of six objects, all clear of the bin; the detector alone does better here (below)</td></tr>
         <tr><td>Sorting a pile</td><td>done</td><td>90 new piles of twelve objects into three boxes; AnyGrasp++ sorts more (below)</td></tr>
         <tr><td>Final test</td><td>done</td><td>new seeds for the nine objects, and the 21 objects kept aside, kept aside (below)</td></tr>
       </tbody>
@@ -121,18 +121,27 @@
     <div class="content">
       <p>The second stress test from the proposal. Six objects are dropped one at a time onto a heap, and the robot
         moves them into the bin one by one, long side along a row. Every object gets at most two grasps, and there is
-        a new image before every pick, taken while the last object is being put down. Both methods start from the
-        same saved piles: <span id="pile-n"></span> new ones, not the piles I developed the pile version on.</p>
-      <p>Here the detector alone does better. It put 101 of the 150 objects in the bin, AnyGrasp++ 76, and AnyGrasp++
-        was ahead on only 4 of the 25 piles. The part that feels the weight still works: only 8 of AnyGrasp++&rsquo;s
-        lifts lost their object on the way to the bin, against 70 for the detector alone, because a grasp that
-        isn&rsquo;t holding gets caught in the first 2&nbsp;cm. What goes wrong is the choice of grasp. My ranking
-        learned from single objects lying on the table, and in a pile it picks more grasps that close on nothing.
-        Each of those, and each lift the check stops, uses up one of the object&rsquo;s two grasps. GSNet&rsquo;s own
-        score was trained on cluttered scenes and is the better guide here.</p>
+        a new image before every pick, taken while the last object is being put down. Every object starts at least
+        10&nbsp;cm from the bin. Both methods start from the same saved piles: <span id="pile-n"></span> new ones, not
+        the piles I developed the pile version on.</p>
+      <p>Here the detector alone does better. It put 87 of the 150 objects in the bin, AnyGrasp++ 75, and AnyGrasp++
+        was ahead on 5 of the 25 piles and behind on 13. The part that feels the weight still works: only 6 of
+        AnyGrasp++&rsquo;s lifts lost their object on the way to the bin, against 92 for the detector alone, because a
+        grasp that isn&rsquo;t holding gets caught in the first 2&nbsp;cm. But in a pile that costs more than it
+        saves. My ranking learned from single objects lying on the table, and its first grasp on an object worked
+        44% of the time against GSNet&rsquo;s 47%. The check stopped 68 lifts, and each stop uses up one of the
+        object&rsquo;s two grasps. In the sorting piles below, lifts the check stopped still held 41% of the time
+        when I let them go on, and a second grasp after a stop did no better than the detector&rsquo;s second grasp
+        after a drop, which is why the sorting version lifts without the check.</p>
       <p>Taking GSNet&rsquo;s order and keeping only the lift check did not fix it: on the first 5 development piles
-        that version put 16 of 30 objects in the bin and the detector alone 18, so I did not run it on the new piles.
-        The two clips are one pile AnyGrasp++ won (115) and one it lost (133).</p>
+        that version put 16 of 30 objects in the bin and the detector alone 18, so I did not run it on the new piles.</p>
+      <p>My first run of this test (Dec 5) had a flaw. A pile was kept when every object&rsquo;s center ended within
+        26&nbsp;cm of the pick spot, but the bin&rsquo;s wall is 31&nbsp;cm away, so in 12 of those 25 piles an object
+        started touching the bin or over its wall, and a few objects got into or out of the bin without the hand.
+        There the detector alone put 101 objects in the bin and AnyGrasp++ 76. The piles above keep every object at
+        least 10&nbsp;cm from the bin. Running the old piles again with the current code gave 93 and 78, so the
+        layout was not what made AnyGrasp++ lose. The two clips are one new pile AnyGrasp++ won (414) and one it
+        lost (210).</p>
     </div>
     <video id="pile-video" controls muted playsinline preload="metadata"></video>
     <p class="caption" id="pile-caption"></p>

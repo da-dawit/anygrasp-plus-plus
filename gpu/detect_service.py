@@ -5,6 +5,12 @@ detect_grasps.py, and writes the cache file to <queue>/out/<name>.npz. Several c
 claims a file by renaming it into <queue>/work first.
 
     python gpu/detect_service.py --detector gsnet --queue /root/detq      # run 4-6 of these in the background
+
+A CUDA error leaves the process's GPU state broken, and every later image would come back with no grasps (it happened
+once on the RTX PRO 6000, Dec 14). So the service hands that image back to the queue and exits; run each copy in a
+loop that starts it again:
+
+    while true; do python gpu/detect_service.py --detector gsnet --queue /root/detq; sleep 1; done
 """
 import argparse
 import os
@@ -17,6 +23,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from detect_grasps import Detector  # noqa: E402
+
+MAX_CUDA_ERRORS = 3      # an image that caused this many CUDA errors gets no grasps (and the error), as a bad file does
 
 
 def main():
@@ -59,6 +67,15 @@ def main():
                 err = ""
             except Exception as e:   # a bad file must not stop the service: the trial gets no grasps and goes on
                 traceback.print_exc()
+                if "CUDA" in repr(e):
+                    tries = os.path.join(a.queue, "cuda_errors", n)
+                    os.makedirs(os.path.dirname(tries), exist_ok=True)
+                    with open(tries, "a") as fh:
+                        fh.write(f"{os.getpid()}\n")
+                    if len(open(tries).read().split()) < MAX_CUDA_ERRORS:
+                        os.rename(mine, os.path.join(inq, f))
+                        print(f"  {n}: CUDA error, image handed back, service stops", flush=True)
+                        sys.exit(3)
                 grasps, collision, order, t_net, seed, pts, err = (np.zeros((0, 17), np.float32), np.zeros(0, bool),
                                                                    np.zeros(0, int), 0.0, 0, [], repr(e))
             tmp = os.path.join(outq, n + ".tmp.npz")

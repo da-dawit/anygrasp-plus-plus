@@ -864,14 +864,16 @@ def clear(args):
                 return "in the bin"
             return "in view" if np.abs(p[:2] - S.PICK[:2]).max() < S.CROP else "out of view"
         where = [at(i, b) for i, b in enumerate(T.bodies)]
+        # by_hand: in the bin at the end and put there by the hand; cleared also counts one that got in on its own
         return dict(rec, t=t_robot, wait=wait, cleared=sum(w == "in the bin" for w in where), n=n, where=where,
+                    by_hand=sum(w == "in the bin" and i in gone for i, w in enumerate(where)),
                     tries=tries, phases=T.phase_durations)
     except Exception as e:
         return dict(rec, error=repr(e)[:300], trace=traceback.format_exc()[-1500:])
 
 
 def make_pile(args):
-    seed, objects, out, level = args
+    seed, objects, out, level, gap = args
     tag = f"{level or 'pile'}{seed:03d}"
     path = os.path.join(out, "piles", tag + ".npz")
     if os.path.exists(path):
@@ -881,7 +883,7 @@ def make_pile(args):
         r = PL.make(objs, B.MODELS, f"{level}|{seed}", level=level, scale=PL.SCALE, bins=PL.BOXES + [PL.TOTE])
     else:
         objs = PL.choose(objects, seed)
-        r = PL.make(objs, B.MODELS, seed)
+        r = PL.make(objs, B.MODELS, seed, gap=gap)
     if r is None:
         return tag, "no still pile"
     text, qpos, qvel, info = r
@@ -923,6 +925,8 @@ def main():
     ap.add_argument("--level", default=None,
                     help="sorting piles of these levels (easy, medium, hard; comma-separated): 12 smaller objects, "
                          "each to be dropped in its own box")
+    ap.add_argument("--bin-gap", type=float, default=PL.BIN_GAP,
+                    help="piles of six: no object closer than this to the bin [m]; 0 for the piles of Dec 5")
     a = ap.parse_args()
     levels = a.level.split(",") if a.level else [None]
     for lv in levels:
@@ -934,7 +938,7 @@ def main():
     seeds = range(*map(int, a.seeds.split(":")))
     if a.cmd == "piles":
         obs = objects(a.objects, PL.SCALE if a.level else 1.0)
-        jobs = [(s, obs, a.out, lv) for lv in levels for s in seeds]
+        jobs = [(s, obs, a.out, lv, a.bin_gap) for lv in levels for s in seeds]
         for i, (job, r, err) in enumerate(farm.run(make_pile, jobs, a.jobs), 1):
             print(f"  {i}/{len(jobs)} {r if r else err}", flush=True)
         return
@@ -968,6 +972,9 @@ def main():
     rows = [r for r in map(json.loads, open(parts)) if "error" not in r]
     c, n, t = sum(r["cleared"] for r in rows), sum(r["n"] for r in rows), sum(r["t"] + r["wait"] for r in rows)
     print(f"{a.method}: {c}/{n} objects in the bin ({100 * c / max(n, 1):.0f}%), {t / max(c, 1):.1f} s per object")
+    if not a.level and all("by_hand" in r for r in rows):
+        h = sum(r["by_hand"] for r in rows)
+        print(f"  {h}/{n} put there by the hand ({100 * h / max(n, 1):.0f}%), {t / max(h, 1):.1f} s per object")
     if a.level:
         for lv in levels:
             R = [r for r in rows if r["tag"].startswith(lv)]

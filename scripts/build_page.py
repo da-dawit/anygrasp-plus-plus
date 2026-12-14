@@ -91,7 +91,7 @@ def explorer():
     return out
 
 
-PILE = "results/pile/final"
+PILE = "results/pile/gap"          # Dec 14, every object 10 cm from the bin (the Dec 5 run: results/pile/final)
 PILE_METHODS = (("b0", "Detector alone"), ("agpp_pile", "AnyGrasp++"))
 
 
