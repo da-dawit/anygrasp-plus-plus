@@ -125,8 +125,8 @@ ROLLOUTS = (
     ("(b) Pile of six (pile 210)", "pile_videos/pile210.mp4", (2.0, 45.0, None), ("6 of 6", "2 of 6")),
     ("(c) Hard sorting pile of 12 (pile 500)", "sort_videos/hard500.mp4", (2.0, 80.0, None), ("7 of 12", "11 of 12")))
 # rows and columns of each 720 x 538 half to keep: the single objects (gray sky) and the piles (black sky)
-CROP = {"videos": (69, 377, 120, 567), "final_videos": (69, 377, 120, 567), "pile_videos": (85, 481, 70, 644),
-        "sort_videos": (85, 481, 70, 644)}
+CROP = {"videos": (50, 394, 120, 567), "final_videos": (50, 394, 120, 567), "pile_videos": (58, 487, 77, 637),
+        "sort_videos": (58, 487, 77, 637)}
 
 
 def half(video, t, right, tmp):
@@ -144,7 +144,7 @@ def rollouts():
     plt.rcParams.update(STYLE)
     W, side, gap, inner, head = 7.16, 0.17, 0.1, 0.025, 0.16
     w = (W - side - 2 * gap - 6 * inner) / 9
-    h = w / 1.45
+    h = w / 1.3
     H = head + 2 * h + inner + 0.01
     fig = plt.figure(figsize=(W, H))
     with tempfile.TemporaryDirectory() as tmp:
