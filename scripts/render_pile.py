@@ -1,7 +1,8 @@
 """Videos of clearing a pile, the detector alone next to AnyGrasp++, replaying the logged runs of run_pile.py.
 
 Same pile, same images (the detector service seeds each image by its name) and same wrist noise as the run. The camera
-only reads the state. Needs the detector service running on the same queue as the run.
+only reads the state. Needs the detector service running on the same queue as the run. On a machine with another CPU
+the contact physics drifts within a few picks, so there it is a new run of the same pile rather than a replay.
 
     MUJOCO_GL=egl python scripts/render_pile.py --runs /root/pile_dev --tags pile003,pile007 --out results/pile_videos \
       --queue /root/detq --tables /root/an

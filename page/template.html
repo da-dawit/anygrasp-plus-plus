@@ -177,7 +177,12 @@
         ahead on 59 piles and behind on 18. Most of the gain is on objects GSNet gives few or no grasps on: the frying
         pan went from 25 to 52 of 67, the hammer from 29 to 48 of 63. The time per object is about the same: the arm
         wastes less time on grasps that fail, and the computer spends more time choosing. The cutlery block is the one
-        object it does worse on (47 vs 56 of 65). The three clips are the first test pile of each level.</p>
+        object it does worse on (47 vs 56 of 65). The easy and hard clips are the first test pile of their level.
+        The first medium pile&rsquo;s clip ended with a shoe thrown sideways by the simulator as the fingers opened, so
+        on Dec 16 I ran medium piles 502, 505 and 506 again on another machine and show 506. The contact physics
+        drifts a little from one machine to another, so this is a new run of that pile, not the logged one. It ended
+        8 to 11, as the logged run did; the other two ended 7 to 7 and 8 to 10. The table counts only the logged
+        runs.</p>
     </div>
     <video id="sort-video" controls muted playsinline preload="metadata"></video>
     <p class="caption" id="sort-caption"></p>
@@ -394,7 +399,7 @@ MUJOCO_GL=egl python scripts/render_lift.py --picks results/final_videos/picks.j
         `(${r.all.t.toFixed(1)} + ${r.all.think.toFixed(1)})</td></tr>`).join("") + "</tbody>";
     const sv = document.getElementById("sort-video"), sc = document.getElementById("sort-chips");
     const scap = v => `${v.left.cleared} of ${v.left.n} sorted for the detector alone (left), ` +
-      `${v.right.cleared} of ${v.right.n} for AnyGrasp++ (right).`;
+      `${v.right.cleared} of ${v.right.n} for AnyGrasp++ (right).` + (v.note ? " " + v.note : "");
     const sshow = i => { const v = SO.videos[i]; sv.src = "../results/sort_videos/" + v.video;
       sv.poster = "../results/sort_videos/" + v.video.replace(".mp4", ".jpg");
       document.getElementById("sort-caption").textContent = scap(v);

@@ -38,11 +38,11 @@
   "video": "easy500.mp4"
  },
  {
-  "tag": "medium501",
+  "tag": "medium506",
   "objects": [
-   "Shark",
+   "Elephant",
+   "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack",
    "Victor_Reversible_Bookend",
-   "048_hammer",
    "072-a_toy_airplane",
    "Adrenaline_GTS_13_Color_WhtObsdianBlckOlmpcSlvr_Size_70",
    "Black_and_Decker_TR3500SD_2Slice_Toaster",
@@ -50,30 +50,31 @@
    "Mens_Mako_Canoe_Moc_2Eye_Boat_Shoe_in_Coffee_K9e8FoV73uZ",
    "PureConnect_2_Color_AnthrcteKnckoutPnkGrnGecko_Size_50",
    "Racoon",
-   "Ravenna_4_Color_WhtOlyBluBlkShkOrngSlvRdO_Size_70",
+   "SAMBA_HEMP",
    "Vtech_Roll_Learn_Turtle"
   ],
   "left": {
-   "tag": "medium501",
+   "tag": "medium506",
    "kind": "b0",
-   "cleared": 5,
+   "cleared": 8,
    "n": 12,
    "picks": 16,
-   "t": 170.3,
-   "video": "medium501__b0.mp4",
+   "t": 171.7,
+   "video": "medium506__b0.mp4",
    "error": null
   },
   "right": {
-   "tag": "medium501",
+   "tag": "medium506",
    "kind": "agpp_sort",
-   "cleared": 9,
+   "cleared": 11,
    "n": 12,
-   "picks": 17,
-   "t": 217.4,
-   "video": "medium501__agpp_sort.mp4",
+   "picks": 16,
+   "t": 191.6,
+   "video": "medium506__agpp_sort.mp4",
    "error": null
   },
-  "video": "medium501.mp4"
+  "video": "medium506.mp4",
+  "note": "Run again on Dec 16 on another machine (see above)."
  },
  {
   "tag": "hard500",

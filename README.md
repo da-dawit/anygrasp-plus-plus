@@ -96,7 +96,8 @@ python scripts/run_pile_pool.py $L --seeds 100:130 --out results/sort_train --go
 python scripts/rank_pile.py --pools results/sort_train/pool.jsonl --go results/sort_train/pool_go.jsonl --straight --save results/sort_train/rank_pile.pkl
 python scripts/run_pile.py run $L --seeds 500:525 --out results/sort_test --method b0 --queue /root/detq
 python scripts/run_pile.py run $L --seeds 500:525 --out results/sort_test --method agpp_sort --pile-model results/sort_train/rank_pile.pkl --queue /root/detq
-MUJOCO_GL=egl python scripts/render_pile.py --runs results/sort_test --tags easy500,medium501,hard500 --out results/sort_videos --queue /root/detq --methods b0,agpp_sort --pile-model results/sort_train/rank_pile.pkl
+MUJOCO_GL=egl python scripts/render_pile.py --runs results/sort_test --tags easy500,medium506,hard500 --out results/sort_videos --queue /root/detq --methods b0,agpp_sort --pile-model results/sort_train/rank_pile.pkl
+# medium506 was run again on Dec 16 on another machine (medium501's clip ended with a simulator glitch at release)
 ```
 
 Final test (the scenes, then every method): `OUT=results/final TAGS=$(cat results/train/new_test_tags.txt) bash gpu/final_run.sh`.
