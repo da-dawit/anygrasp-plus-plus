@@ -146,9 +146,16 @@ def main():
 
 
 def plot(data, S, rng):
-    plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False,
-                         "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6})
-    fig, ax = plt.subplots(1, 3, figsize=(7.0, 2.55), gridspec_kw={"width_ratios": [1.4, 1.05, 0.95]})
+    # IEEE style: Times, boxed axes with ticks inside, dotted grid, (a) to (c) under the panels
+    plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "Times", "STIXGeneral"],
+                         "mathtext.fontset": "stix", "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7.5,
+                         "ytick.labelsize": 7.5, "axes.linewidth": 0.6, "xtick.direction": "in", "ytick.direction": "in",
+                         "xtick.top": True, "ytick.right": True, "xtick.major.size": 3, "ytick.major.size": 3,
+                         "xtick.major.width": 0.5, "ytick.major.width": 0.5, "grid.linestyle": ":",
+                         "grid.linewidth": 0.5, "grid.color": "#9A9A9A", "legend.frameon": True,
+                         "legend.fancybox": False, "legend.edgecolor": "black", "legend.framealpha": 1.0,
+                         "pdf.fonttype": 42})
+    fig, ax = plt.subplots(1, 3, figsize=(7.0, 2.0), gridspec_kw={"width_ratios": [1.4, 1.05, 0.95]})
     shifts = (0, 2, 4, 6, 8)
     for j, (m, name, c, mk) in enumerate(METHODS):
         R = data["main"][m]
@@ -160,10 +167,9 @@ def plot(data, S, rng):
         R = data["new"][m]
         v, lo, hi = rate(R, rng)
         ax[1].errorbar([j], [v], yerr=[[v - lo], [hi - v]], color=c, marker=mk, ms=5, elinewidth=1.0, capsize=2)
-    ax[0].set(xlabel="Hidden weight shift (cm)", ylabel="Success (% of scenes)", xticks=shifts, ylim=(0, 100),
-              title="(a) 9 objects, seeds 12-17, 54 scenes per shift")
+    ax[0].set(xlabel="Hidden weight shift (cm)\n(a)", ylabel="Success (% of scenes)", xticks=shifts, ylim=(0, 100))
     ax[1].set(xticks=range(4), xticklabels=["B0", "B0 +\nnext", "Mid-\npoint", "Any-\nGrasp++"], ylim=(0, 100),
-              ylabel="Success (% of scenes)", title="(b) 21 kept-aside objects (210)", xlim=(-0.6, 3.6))
+              ylabel="Success (% of scenes)", xlabel="(b)", xlim=(-0.6, 3.6))
     levels = ("easy", "medium", "hard")
     for j, (m, name, c, mk) in enumerate((("b0", "B0", "#4D4D4D", "o"), ("agpp_sort", "AnyGrasp++", "#0072B2", "D"))):
         v, err = [], [[], []]
@@ -176,16 +182,16 @@ def plot(data, S, rng):
             err[1].append(100 * (hi - frac.mean()))
         ax[2].errorbar(np.arange(3) + (j - 0.5) * 0.18, v, yerr=err, color=c, marker=mk, ms=4, lw=0, elinewidth=1.0,
                        capsize=2)
-    ax[2].set(xticks=range(3), xticklabels=levels, xlim=(-0.5, 2.5), ylim=(0, 100), xlabel="Pile level",
-              ylabel="Objects sorted (%)", title="(c) Sorting piles of 12")
+    ax[2].set(xticks=range(3), xticklabels=levels, xlim=(-0.5, 2.5), ylim=(0, 100), xlabel="Pile level\n(c)",
+              ylabel="Objects sorted (%)")
     for a in ax:
-        a.yaxis.grid(True, lw=0.4, color="#dddddd")
+        a.yaxis.grid(True)
         a.set_axisbelow(True)
-        a.title.set_size(8)
-    ax[1].tick_params(axis="x", labelsize=7)
+    ax[1].tick_params(axis="x", labelsize=7, top=False)
+    ax[2].tick_params(axis="x", top=False)
     h, lab = ax[0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="upper center", ncol=4, frameon=False, fontsize=8, handlelength=2.0, columnspacing=2.0)
-    fig.tight_layout(w_pad=1.2, rect=(0, 0, 1, 0.9))
+    fig.legend(h, lab, loc="upper center", ncol=4, fontsize=8, handlelength=2.0, columnspacing=2.0)
+    fig.tight_layout(w_pad=1.2, rect=(0, 0, 1, 0.89))
     for ext in ("png", "pdf"):
         fig.savefig(f"{F}/fig_final.{ext}", dpi=300)
     print(f"\nfigure: {F}/fig_final.png and .pdf")

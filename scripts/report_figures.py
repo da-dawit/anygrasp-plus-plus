@@ -5,6 +5,7 @@
     fig_strip.jpg      the hammer with its CoM shifted 8 cm, GSNet alone against AnyGrasp++ (frames of the videos)
     fig_objects.jpg    the nine main objects in a row, see-through, CoM at the five shifts
     fig_sort.jpg       a hard sorting pile at the start
+    fig_rollouts.jpg   more logged rollouts, B0 next to AnyGrasp++: three single objects, two piles of six, a sorting pile
     fig_outcomes.pdf   what happened in every final-test scene, B0 and AnyGrasp++, by shift
     fig_contact.pdf    executed refined grasps: success against the weight's distance and against pad contact
     fig_lift.pdf       the share of the weight in the hand during the first 2 cm of the lift, by what happened next
@@ -31,8 +32,14 @@ import numpy as np
 import final_results as FR
 
 F = "results/final"
-STYLE = {"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6,
-         "xtick.major.width": 0.6, "ytick.major.width": 0.6}
+# IEEE style: Times, boxed axes with ticks inside, dotted grid, framed legends, (a) and (b) under the panels
+STYLE = {"font.family": "serif", "font.serif": ["Times New Roman", "Times", "STIXGeneral"], "mathtext.fontset": "stix",
+         "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7,
+         "axes.linewidth": 0.6, "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True,
+         "ytick.right": True, "xtick.major.size": 3, "ytick.major.size": 3, "xtick.major.width": 0.5,
+         "ytick.major.width": 0.5, "grid.linestyle": ":", "grid.linewidth": 0.5, "grid.color": "#9A9A9A",
+         "legend.frameon": True, "legend.fancybox": False, "legend.edgecolor": "black", "legend.framealpha": 1.0,
+         "legend.borderpad": 0.3, "patch.linewidth": 0.6, "pdf.fonttype": 42}
 
 # video, time in the video (s), caption under the frame
 STRIP = (("GSNet alone (B0)", "results/videos/048_hammer__s8__k0__b0.mp4",
@@ -56,6 +63,7 @@ def frame(video, t, tmp):
 
 
 def strip():
+    plt.rcParams.update(STYLE)
     fig, ax = plt.subplots(2, 5, figsize=(7.16, 2.3), gridspec_kw={"wspace": 0.04, "hspace": 0.2})
     with tempfile.TemporaryDirectory() as tmp:
         for i, (who, video, shots) in enumerate(STRIP):
@@ -81,6 +89,7 @@ def objects():
              "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW": "action figure",
              "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack": "track pack",
              "Victor_Reversible_Bookend": "bookend"}
+    plt.rcParams.update(STYLE)
     fig, ax = plt.subplots(1, 9, figsize=(7.16, 0.74), gridspec_kw={"wspace": 0.03})
     for a, n in zip(ax.flat, names):
         img = mpimg.imread(f"results/midpoint/gallery/{n}.png")[150:580, 140:760]
@@ -102,6 +111,64 @@ def sort_scene():
     a.imshow(img)
     a.axis("off")
     fig.savefig(f"{F}/fig_sort.jpg", dpi=300, pil_kwargs={"quality": 88})
+    plt.close(fig)
+
+
+# (label under the pair, video, time in the video or None for the last frame, B0's label, AnyGrasp++'s label,
+# optionally the first row of the crop).
+# Each video is the side-by-side clip in the repo (left B0, right AnyGrasp++). Outcomes as logged in the manifest.json
+# next to each video.
+ROLLOUTS = (
+    ("(a) Toy airplane, 8 cm", "videos/072-a_toy_airplane__s8__k1.mp4", 12.0, "B0: turned in the hand",
+     "AnyGrasp++: success"),
+    ("(b) Toy elephant, 8 cm", "videos/Elephant__s8__k1.mp4", 12.0, "B0: dropped", "AnyGrasp++: success"),
+    ("(c) Raccoon toy, kept aside, 0 cm", "videos/Racoon__s0__k0.mp4", 19.5, "B0: dropped",
+     "AnyGrasp++: 2nd grasp holds", 100),
+    ("(d) Pile 414, six objects", "pile_videos/pile414.mp4", None, "B0: 2 of 6", "AnyGrasp++: 5 of 6"),
+    ("(e) Pile 210, six objects", "pile_videos/pile210.mp4", None, "B0: 6 of 6", "AnyGrasp++: 2 of 6"),
+    ("(f) Hard sorting pile 500, 12 objects", "sort_videos/hard500.mp4", None, "B0: 7 of 12", "AnyGrasp++: 11 of 12"))
+# rows of each 720 x 538 half to keep: the single objects (gray sky) and the piles (black sky), aspect 1.8
+CROP = {"videos": (69, 377, 82, 637), "pile_videos": (85, 481, 4, 716), "sort_videos": (85, 481, 4, 716)}
+
+
+def half(video, t, right, tmp, top=None):
+    """one half of a side-by-side video at time t (None = the last frame), with the burned-in labels cropped off"""
+    out = os.path.join(tmp, "h.png")
+    at = ["-sseof", "-0.2"] if t is None else ["-ss", str(t)]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *at, "-i", f"results/{video}", "-frames:v", "1", out], check=True)
+    a = mpimg.imread(out)[..., :3]
+    y0, y1, x0, x1 = CROP[video.split("/")[0]]
+    if top is not None:
+        y0, y1 = top, top + y1 - y0
+    dx = 720 if right else 0
+    return a[y0:y1, dx + x0:dx + x1]
+
+
+def rollouts():
+    plt.rcParams.update(STYLE)
+    W, gap, inner = 7.16, 0.1, 0.03
+    w = (W - 2 * gap - 3 * inner) / 6
+    h, lab = w / 1.8, 0.14
+    H = 2 * (h + lab) + 0.02
+    fig = plt.figure(figsize=(W, H))
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, (name, video, t, *labels) in enumerate(ROLLOUTS):
+            top = labels.pop() if len(labels) == 3 else None
+            row, col = divmod(i, 3)
+            x0 = col * (2 * w + inner + gap)
+            y0 = H - (row + 1) * (h + lab) + lab - (0.02 if row else 0)
+            for k, what in enumerate(labels):
+                a = fig.add_axes(((x0 + k * (w + inner)) / W, y0 / H, w / W, h / H))
+                a.imshow(half(video, t, k == 1, tmp, top), aspect="auto")
+                a.set_xticks([])
+                a.set_yticks([])
+                for sp in a.spines.values():
+                    sp.set_linewidth(0.4)
+                    sp.set_color("#999999")
+                a.text(0.025, 0.965, what, transform=a.transAxes, fontsize=6.5, va="top", ha="left",
+                       bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.85))
+            fig.text((x0 + w + inner / 2) / W, (y0 - 0.02) / H, name, fontsize=7.5, ha="center", va="top")
+    fig.savefig(f"{F}/fig_rollouts.jpg", dpi=300, pil_kwargs={"quality": 88})
     plt.close(fig)
 
 
@@ -127,7 +194,7 @@ def outcomes():
         else:
             groups.append(("kept-\naside", [o for _, o in b], [o for _, o in a]))
     plt.rcParams.update(STYLE)
-    fig, ax = plt.subplots(figsize=(3.45, 2.0))
+    fig, ax = plt.subplots(figsize=(3.45, 1.62))
     w, seen = 0.38, set()
     for g, (label, b, a) in enumerate(groups):
         for k, (rows, dx) in enumerate(((b, -w / 2 - 0.02), (a, w / 2 + 0.02))):
@@ -142,15 +209,16 @@ def outcomes():
             ax.text(g + dx, 101.5, "B0" if k == 0 else "A++", ha="center", va="bottom", fontsize=5.5, color="#333333")
     ax.set_xticks(range(len(groups)), [g[0] for g in groups])
     ax.axvline(4.5, color="#999999", lw=0.6, ls=":")
-    ax.text(0.4, -0.24, "Hidden weight shift (cm), 9 objects", ha="center", va="top", fontsize=7.5, transform=ax.transAxes)
+    ax.text(0.4, -0.2, "Hidden weight shift (cm), 9 objects", ha="center", va="top", fontsize=8, transform=ax.transAxes)
+    ax.tick_params(axis="x", top=False)
     ax.set_ylabel("Scenes (%)")
-    ax.set_ylim(0, 108)
+    ax.set_ylim(0, 113)
     ax.set_yticks(range(0, 101, 25))
     h, lab = ax.get_legend_handles_labels()
     order = [lab.index(m[0]) for m in MODES if m[0] in lab]
-    fig.legend([h[i] for i in order], [lab[i] for i in order], loc="upper center", ncol=3, frameon=False,
-               fontsize=6.5, handlelength=1.0, columnspacing=1.0, handletextpad=0.4)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.86))
+    fig.legend([h[i] for i in order], [lab[i] for i in order], loc="upper center", ncol=3, fontsize=6.5,
+               handlelength=1.0, columnspacing=1.0, handletextpad=0.4)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.8))
     fig.savefig(f"{F}/fig_outcomes.pdf", bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
@@ -169,7 +237,7 @@ def contact(rng):
         return 100 * ok[m].mean(), 100 * lo, 100 * hi, int(m.sum())
 
     plt.rcParams.update(STYLE)
-    fig, ax = plt.subplots(1, 2, figsize=(3.45, 1.72), gridspec_kw={"width_ratios": [1.15, 1]})
+    fig, ax = plt.subplots(1, 2, figsize=(3.45, 1.42), gridspec_kw={"width_ratios": [1.15, 1]})
     edges = (0, 1, 2, 3, 4, 6, 8, 12, 99)
     x = (0.5, 1.5, 2.5, 3.5, 5, 7, 10, 14)
     v = [cell((d >= lo) & (d < hi)) for lo, hi in zip(edges[:-1], edges[1:])]
@@ -178,21 +246,18 @@ def contact(rng):
     b0 = [float(r["lever_arm_cm"]) for r in csv.DictReader(open(f"{F}/main/b0/trials.csv")) if r["lever_arm_cm"]]
     m = float(np.median(b0))
     ax[0].axvline(m, color="#4D4D4D", lw=0.8, ls="--")
-    ax[0].text(m + 0.4, 92, f"B0's median\ngrasp, {m:.1f} cm", fontsize=6, va="top", color="#333333")
-    ax[0].set(xlabel="Weight to closing axis (cm)", ylabel="Grasps that work (%)", ylim=(0, 100), xlim=(0, 15.5),
-              title="(a) all grasps")
+    ax[0].text(m + 0.4, 95, f"B0's median\ngrasp, {m:.1f} cm", fontsize=6.5, va="top", color="#333333")
+    ax[0].set(xlabel="Weight to closing axis (cm)\n(a)", ylabel="Grasps that work (%)", ylim=(0, 100), xlim=(0, 15.5))
     edges = (0, 1, 4, 8, 11, 14, 17, 99)
     x = (0, 2, 5.5, 9, 12, 15, 19)  # 0, 1-3, 4-7, 8-10, 11-13, 14-16, 17 or more
     near = d < 2
     v = [cell(near & (pads >= lo) & (pads < hi)) for lo, hi in zip(edges[:-1], edges[1:])]
     ax[1].errorbar(x, [c[0] for c in v], yerr=[[c[0] - c[1] for c in v], [c[2] - c[0] for c in v]],
                    color="#0072B2", marker="o", ms=3.5, lw=1.3, elinewidth=0.8, capsize=1.5)
-    ax[1].set(xlabel="Pad contact points", ylim=(0, 100), xticks=(0, 5, 10, 15, 20), xlim=(-1, 20.5),
-              title="(b) weight within 2 cm")
+    ax[1].set(xlabel="Pad contact points\n(b)", ylim=(0, 100), xticks=(0, 5, 10, 15, 20), xlim=(-1, 20.5))
     for a in ax:
-        a.yaxis.grid(True, lw=0.4, color="#dddddd")
+        a.yaxis.grid(True)
         a.set_axisbelow(True)
-        a.title.set_size(7.5)
     fig.tight_layout(w_pad=0.8)
     fig.savefig(f"{F}/fig_contact.pdf")
     plt.close(fig)
@@ -236,7 +301,7 @@ def lift_table():
 def lift():
     rows = list(csv.DictReader(open(LIFT)))
     plt.rcParams.update(STYLE)
-    fig, ax = plt.subplots(figsize=(3.45, 1.6))
+    fig, ax = plt.subplots(figsize=(3.45, 1.38))
     for name, c, raw in LIFT_GROUPS:
         S = 100 * np.array([[float(r[f"share_{h}cm"]) for h in LIFT_H] for r in rows if r["outcome"] == raw])
         lo, mid, hi = np.percentile(S, (25, 50, 75), axis=0)
@@ -247,14 +312,13 @@ def lift():
         print(f"lift check stops {100 * stop.mean():.1f}% of {name.lower()} ({len(S)})")
     for i, (h, s) in enumerate(CUTS):
         ax.plot(h, s, marker="v", color="#222222", ms=5, ls="none", label="Lift check" if i == 0 else None)
-    ax.text(1.0, 60 - 8, "60% at 1 cm", ha="center", va="top", fontsize=6, color="#333333")
-    ax.text(2.0 - 0.04, 96 - 9, "96% at 2 cm", ha="right", va="top", fontsize=6, color="#333333")
+    ax.text(1.0, 60 - 8, "60% at 1 cm", ha="center", va="top", fontsize=6.5, color="#333333")
+    ax.text(2.0 - 0.04, 96 - 9, "96% at 2 cm", ha="right", va="top", fontsize=6.5, color="#333333")
     ax.set(xlabel="Lift height (cm)", ylabel="Weight held (%)", xlim=(0.2, 2.08), ylim=(0, 108),
            xticks=(0.5, 1.0, 1.5, 2.0), yticks=(0, 25, 50, 75, 100))
-    ax.yaxis.grid(True, lw=0.4, color="#dddddd")
+    ax.yaxis.grid(True)
     ax.set_axisbelow(True)
-    fig.legend(loc="upper center", ncol=4, frameon=False, fontsize=6.5, handlelength=1.4, columnspacing=1.0,
-               handletextpad=0.4)
+    fig.legend(loc="upper center", ncol=4, fontsize=6.5, handlelength=1.4, columnspacing=1.0, handletextpad=0.4)
     fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(f"{F}/fig_lift.pdf", bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
@@ -268,6 +332,7 @@ if __name__ == "__main__":
     strip()
     objects()
     sort_scene()
+    rollouts()
     outcomes()
     contact(np.random.default_rng(FR.SEED))
     print(f"figures in {F}")
