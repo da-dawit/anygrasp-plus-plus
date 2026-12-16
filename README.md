@@ -23,12 +23,12 @@ I tuned it on these scenes. The final test, run once after the method was frozen
 
 | | 9 objects, new seeds (270 scenes) | 21 kept-aside objects (210 scenes) |
 |---|---|---|
-| B0 (GSNet's best reachable grasp) | 35%, 12.9 s | 21%, 10.8 s |
+| B0 (GSNet's best reachable grasp) | 33%, 16.8 s | 20%, 14.2 s |
 | B0, next grasp right away when the lift fails | 39%, 20.7 s | 33%, 16.9 s |
 | AnyGrasp++ at the midpoint | 50% | 30% |
 | AnyGrasp++ now | 67%, 18.6 s | 50%, 20.1 s |
 
-AnyGrasp++ came out 4 points lower than on the development scenes on both sets. The B0 rows here come from a timed version of B0; `run_b0.py` itself gets 33% and 20% on the same scenes.
+AnyGrasp++ came out 4 points lower than on the development scenes on both sets. B0 holds every object for 2 s and carries it more slowly, so its time isn't comparable with the others. Its development row comes from a faster rerun inside the lift code; the final row is `run_b0.py` itself, the same run as in the report.
 
 Clearing a pile of six objects into a bin (25 new piles, every object at least 10 cm from the bin, at most 2 grasps per object): B0 put 58% in the bin at 22.1 s per object, AnyGrasp++ 50% at 30.7 s. In a pile my ranking, learned on single objects, picks worse grasps than GSNet's own score. My first run of this test (67% vs 51%) let objects start against the bin wall, so I fixed the layout and ran it again on new piles; the old piles run again on Dec 14 give 62% vs 52%.
 

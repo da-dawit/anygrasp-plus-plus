@@ -53,7 +53,7 @@
         is tipping but most of its weight is in the hand, the arm sets it back down, tips it up about its heavy end
         and lifts again. If less than half of the weight is in the hand, it lets go and goes straight to the next best
         grasp for the weight it just felt. It never goes back to the start pose or takes a new image.</p>
-      <p>Everything runs in MuJoCo with a Franka Panda, a simulated RealSense D435 camera and ten scanned objects
+      <p>Everything runs in MuJoCo with a Franka Panda, a simulated RealSense D435 camera and nine scanned objects
         that each hide a heavy core.</p>
     </div>
   </div>
@@ -61,7 +61,7 @@
 
 <section class="section">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Status (Dec 7)</h2>
+    <h2 class="title is-3">Status (Dec 14)</h2>
     <table class="table is-fullwidth is-narrow status">
       <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
       <tbody>
@@ -73,7 +73,7 @@
         <tr><td>Lift and recovery</td><td>done</td><td>wrist sensor with noise, tip-up, next grasp without a reset</td></tr>
         <tr><td>Clearing a pile</td><td>done</td><td>25 new piles of six objects, all clear of the bin; the detector alone does better here (below)</td></tr>
         <tr><td>Sorting a pile</td><td>done</td><td>90 new piles of twelve objects into three boxes; AnyGrasp++ sorts more (below)</td></tr>
-        <tr><td>Final test</td><td>done</td><td>new seeds for the nine objects, and the 21 objects kept aside, kept aside (below)</td></tr>
+        <tr><td>Final test</td><td>done</td><td>new seeds for the nine objects, and the 21 objects kept aside until then (below)</td></tr>
       </tbody>
     </table>
   </div>
@@ -101,7 +101,9 @@
     <div class="content" id="final-text">
       <p>Final test, run once after the method was frozen: the nine objects on seeds 12 to 17, which I had not used
         before (270 scenes), and the second half of the 21 other objects, kept aside until now (210 scenes). Same
-        methods and settings as above.</p>
+        methods and settings as above. The detector alone here is the same run as in my report. It holds every object
+        for 2&nbsp;s and carries it more slowly, so its time is not comparable with the others. Its development row
+        above comes from a faster rerun inside the lift code.</p>
     </div>
     <div class="table-container"><table class="table is-fullwidth is-narrow results" id="final-table"></table></div>
     <div class="content" id="final-after">

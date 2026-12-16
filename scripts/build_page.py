@@ -52,19 +52,20 @@ def results():
     ]
 
 
-FINAL = "results/final"        # seeds 12-17 for the ten objects, the kept-aside half of the 21 others (final.sh)
+FINAL = "results/final"        # seeds 12-17 for the nine objects, the kept-aside half of the 21 others (final.sh)
 
 
 def final():
     """The same methods on the final scenes, nothing tuned on them."""
     good = lambda r: bool(r.get("success"))        # noqa: E731
-    two = lambda d: b0_level(os.path.join(FINAL, d, "two.jsonl"))      # noqa: E731
+    b0 = lambda d: [dict(success=r["success"] == "True", t=float(r["sim_elapsed_s"]))      # noqa: E731
+                    for r in csv.DictReader(open(os.path.join(FINAL, d, "b0", "trials.csv")))]
     run = lambda d, p: [r for r in rows(os.path.join(FINAL, d, p)) if "error" not in r]      # noqa: E731
     if not os.path.exists(os.path.join(FINAL, "main", "agpp", "parts.jsonl")):
         return None
     return [
         dict(name="Detector alone: one grasp, 2 s hold",
-             main=cell(two("main"), good, lambda r: r["t_all"]), new=cell(two("new"), good, lambda r: r["t_all"])),
+             main=cell(b0("main"), good, lambda r: r["t"]), new=cell(b0("new"), good, lambda r: r["t"])),
         dict(name="Detector, next grasp at once when the lift fails (up to 3)",
              main=cell(run("main", "b0_next/parts.jsonl"), good, lambda r: r["t"]),
              new=cell(run("new", "b0_next/parts.jsonl"), good, lambda r: r["t"])),
