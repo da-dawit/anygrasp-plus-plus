@@ -116,19 +116,20 @@ def sort_scene():
 
 # (label under the pair, video, time in the video or None for the last frame, B0's label, AnyGrasp++'s label,
 # optionally the first row of the crop).
-# Each video is the side-by-side clip in the repo (left B0, right AnyGrasp++). Outcomes as logged in the manifest.json
-# next to each video.
+# Each video is the side-by-side clip in the repo (left B0, right AnyGrasp++): (a)-(c) final-test scenes replayed by
+# render_lift.py, (d)-(f) final piles. Outcomes as logged, in the manifest.json next to each video.
 ROLLOUTS = (
-    ("(a) Toy airplane, 8 cm", "videos/072-a_toy_airplane__s8__k1.mp4", 12.0, "B0: turned in the hand",
+    ("(a) Toy airplane, 8 cm", "final_videos/072-a_toy_airplane__s8__k12.mp4", 12.0, "B0: turned in the hand",
      "AnyGrasp++: success"),
-    ("(b) Toy elephant, 8 cm", "videos/Elephant__s8__k1.mp4", 12.0, "B0: dropped", "AnyGrasp++: success"),
-    ("(c) Raccoon toy, kept aside, 0 cm", "videos/Racoon__s0__k0.mp4", 19.5, "B0: dropped",
-     "AnyGrasp++: 2nd grasp holds", 100),
+    ("(b) Toy excavator, 6 cm", "final_videos/MINI_EXCAVATOR__s6__k14.mp4", 12.0, "B0: dropped",
+     "AnyGrasp++: success"),
+    ("(c) Block tub, kept aside, 2 cm", "final_videos/50_BLOCKS__s2__k6.mp4", 12.0, "B0: turned in the hand",
+     "AnyGrasp++: success"),
     ("(d) Pile 414, six objects", "pile_videos/pile414.mp4", None, "B0: 2 of 6", "AnyGrasp++: 5 of 6"),
     ("(e) Pile 210, six objects", "pile_videos/pile210.mp4", None, "B0: 6 of 6", "AnyGrasp++: 2 of 6"),
     ("(f) Hard sorting pile 500, 12 objects", "sort_videos/hard500.mp4", None, "B0: 7 of 12", "AnyGrasp++: 11 of 12"))
 # rows of each 720 x 538 half to keep: the single objects (gray sky) and the piles (black sky), aspect 1.8
-CROP = {"videos": (69, 377, 82, 637), "pile_videos": (85, 481, 4, 716), "sort_videos": (85, 481, 4, 716)}
+CROP = {"videos": (69, 377, 82, 637), "final_videos": (69, 377, 82, 637), "pile_videos": (85, 481, 4, 716), "sort_videos": (85, 481, 4, 716)}
 
 
 def half(video, t, right, tmp, top=None):

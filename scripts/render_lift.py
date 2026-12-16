@@ -86,7 +86,13 @@ def film(job):
     else:
         M3.FRAME_HOOK = f
         r = L.run_scene((tr, data, os.path.dirname(path), "agpp", 3))
-    f.close(r.get("outcome"))
+    if f.r is None and kind == "b0" and r.get("outcome") == "no reachable grasp":  # the arm never moves: a still
+        m, d, arm, _ = B.build(tr)
+        B.settle(m, d, arm)
+        f(m, d)
+        f.close(r["outcome"], hold_s=3.0)
+    else:
+        f.close(r.get("outcome"))
     steps = ["clean" if e["clean"] else "tipped" if e["tipped"] else "let go" for e in r.get("tries", [])]
     out = dict(tag=tr["tag"], kind=kind, outcome=r.get("outcome"), success=bool(r.get("success")),
                grasps=len(r.get("tries", [])) or 1, steps=steps, t=round(f.now, 1), video=os.path.basename(path))
@@ -108,10 +114,13 @@ def gif(src, dst, width, fps=12):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--picks", required=True, help='json list of {"tag", "set": "main" or "new", "note"}')
+    ap.add_argument("--picks", required=True,
+                    help='json list of {"tag", "set", "note"}; set: main or new (development), final or kept (final test)')
     ap.add_argument("--out", default="results/videos")
     ap.add_argument("--main-data", default="../data/server/results/b0_m045_v2")
     ap.add_argument("--new-data", default="../data/train")
+    ap.add_argument("--final-data", default="results/final/main", help="final test, nine objects: scenes/ and cache/")
+    ap.add_argument("--kept-data", default="results/final/new", help="final test, kept-aside objects")
     ap.add_argument("--dev", default="results/pool_ref,results/pool_det,results/pool_ref_new@../data/train",
                     help="runs the ranking is fit on, as in run_lift.py")
     ap.add_argument("--dev-data", default="../data/server/results/b0_m045_v2")
@@ -124,7 +133,9 @@ def main():
     L.P_LOW = 0.0
     picks = json.load(open(a.picks))
     sets = {"main": (a.main_data, "results/objects/final_set.csv", range(0, 6)),
-            "new": (a.new_data, "results/train/new_dev.csv", range(0, 10))}
+            "new": (a.new_data, "results/train/new_dev.csv", range(0, 10)),
+            "final": (a.final_data, "results/objects/final_set.csv", range(12, 18)),
+            "kept": (a.kept_data, "results/train/new_test.csv", range(0, 10))}
     trs, names = {}, {p["tag"].split("__s")[0] for p in picks}
     for s in {p["set"] for p in picks}:
         data, csv_, seeds = sets[s]

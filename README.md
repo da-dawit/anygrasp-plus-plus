@@ -67,6 +67,7 @@ python scripts/run_m3.py --policy agpp --out results/m3_dev     # AnyGrasp++ at 
 python scripts/run_pool.py --pool refined --out results/pool_ref # grasps the ranking learns from
 python scripts/run_lift.py --out results/lift_dev               # AnyGrasp++ now
 MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --out results/videos
+MUJOCO_GL=egl python scripts/render_lift.py --picks results/final_videos/picks.json --out results/final_videos --tables results/rank_tables --logged results/final/main/agpp,results/final/new/agpp --logged-b0 results/final/main/b0/trials.csv,results/final/new/b0/trials.csv   # final-test clips (needs scenes/ and cache/ of the final test)
 python scripts/build_page.py
 ```
 

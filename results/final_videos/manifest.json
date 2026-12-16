@@ -1,0 +1,571 @@
+[
+ {
+  "tag": "072-a_toy_airplane__s8__k12",
+  "set": "final",
+  "video": "072-a_toy_airplane__s8__k12.mp4",
+  "b0": {
+   "tag": "072-a_toy_airplane__s8__k12",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "072-a_toy_airplane__s8__k12__b0.mp4"
+  },
+  "agpp": {
+   "tag": "072-a_toy_airplane__s8__k12",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 16.5,
+   "video": "072-a_toy_airplane__s8__k12__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 16.456000000001204,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "073-g_lego_duplo__s8__k12",
+  "set": "final",
+  "video": "073-g_lego_duplo__s8__k12.mp4",
+  "b0": {
+   "tag": "073-g_lego_duplo__s8__k12",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.0,
+   "video": "073-g_lego_duplo__s8__k12__b0.mp4"
+  },
+  "agpp": {
+   "tag": "073-g_lego_duplo__s8__k12",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 14.5,
+   "video": "073-g_lego_duplo__s8__k12__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 14.466000000001834,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "MINI_EXCAVATOR__s6__k14",
+  "set": "final",
+  "video": "MINI_EXCAVATOR__s6__k14.mp4",
+  "b0": {
+   "tag": "MINI_EXCAVATOR__s6__k14",
+   "kind": "b0",
+   "outcome": "dropped",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "MINI_EXCAVATOR__s6__k14__b0.mp4"
+  },
+  "agpp": {
+   "tag": "MINI_EXCAVATOR__s6__k14",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 15.3,
+   "video": "MINI_EXCAVATOR__s6__k14__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 15.252000000001871,
+  "logged_b0": "dropped"
+ },
+ {
+  "tag": "Elephant__s8__k12",
+  "set": "final",
+  "video": "Elephant__s8__k12.mp4",
+  "b0": {
+   "tag": "Elephant__s8__k12",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.8,
+   "video": "Elephant__s8__k12__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Elephant__s8__k12",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 14.5,
+   "video": "Elephant__s8__k12__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 14.546000000001861,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s2__k15",
+  "set": "final",
+  "video": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s2__k15.mp4",
+  "b0": {
+   "tag": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s2__k15",
+   "kind": "b0",
+   "outcome": "no grip (closed on air)",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.0,
+   "video": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s2__k15__b0.mp4"
+  },
+  "agpp": {
+   "tag": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s2__k15",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 15.6,
+   "video": "SpiderMan_Titan_Hero_12Inch_Action_Figure_oo1qph4wwiW__s2__k15__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 15.5620000000017,
+  "logged_b0": "no grip (closed on air)"
+ },
+ {
+  "tag": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k17",
+  "set": "final",
+  "video": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k17.mp4",
+  "b0": {
+   "tag": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k17",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.1,
+   "video": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k17__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k17",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "tipped"
+   ],
+   "t": 19.4,
+   "video": "Thomas_Friends_Wooden_Railway_Deluxe_Track_Accessory_Pack__s8__k17__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 19.427999999999557,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Sonny_School_Bus__s8__k9",
+  "set": "kept",
+  "video": "Sonny_School_Bus__s8__k9.mp4",
+  "b0": {
+   "tag": "Sonny_School_Bus__s8__k9",
+   "kind": "b0",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Sonny_School_Bus__s8__k9__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Sonny_School_Bus__s8__k9",
+   "kind": "agpp",
+   "outcome": "gave up",
+   "success": false,
+   "grasps": 3,
+   "steps": [
+    "let go",
+    "let go",
+    "let go"
+   ],
+   "t": 21.0,
+   "video": "Sonny_School_Bus__s8__k9__agpp.mp4"
+  },
+  "logged_outcome": "gave up",
+  "logged_grasps": 3,
+  "logged_t": 21.003999999998683,
+  "logged_b0": "success"
+ },
+ {
+  "tag": "Melissa_Doug_Cart_Turtle_Block__s6__k8",
+  "set": "kept",
+  "video": "Melissa_Doug_Cart_Turtle_Block__s6__k8.mp4",
+  "b0": {
+   "tag": "Melissa_Doug_Cart_Turtle_Block__s6__k8",
+   "kind": "b0",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.0,
+   "video": "Melissa_Doug_Cart_Turtle_Block__s6__k8__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Melissa_Doug_Cart_Turtle_Block__s6__k8",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 3,
+   "steps": [
+    "let go",
+    "let go",
+    "clean"
+   ],
+   "t": 32.0,
+   "video": "Melissa_Doug_Cart_Turtle_Block__s6__k8__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 3,
+  "logged_t": 32.01399999999438,
+  "logged_b0": "success"
+ },
+ {
+  "tag": "Womens_Sequin_Bahama_in_White_Sequin_yGVsSA4tOwJ__s2__k6",
+  "set": "kept",
+  "video": "Womens_Sequin_Bahama_in_White_Sequin_yGVsSA4tOwJ__s2__k6.mp4",
+  "b0": {
+   "tag": "Womens_Sequin_Bahama_in_White_Sequin_yGVsSA4tOwJ__s2__k6",
+   "kind": "b0",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Womens_Sequin_Bahama_in_White_Sequin_yGVsSA4tOwJ__s2__k6__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Womens_Sequin_Bahama_in_White_Sequin_yGVsSA4tOwJ__s2__k6",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 18.7,
+   "video": "Womens_Sequin_Bahama_in_White_Sequin_yGVsSA4tOwJ__s2__k6__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 18.729999999999944,
+  "logged_b0": "success"
+ },
+ {
+  "tag": "Metallic_Gold_Tieks_Italian_Leather_Ballet_Flats__s0__k0",
+  "set": "kept",
+  "video": "Metallic_Gold_Tieks_Italian_Leather_Ballet_Flats__s0__k0.mp4",
+  "b0": {
+   "tag": "Metallic_Gold_Tieks_Italian_Leather_Ballet_Flats__s0__k0",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.3,
+   "video": "Metallic_Gold_Tieks_Italian_Leather_Ballet_Flats__s0__k0__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Metallic_Gold_Tieks_Italian_Leather_Ballet_Flats__s0__k0",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "tipped"
+   ],
+   "t": 19.4,
+   "video": "Metallic_Gold_Tieks_Italian_Leather_Ballet_Flats__s0__k0__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 19.38399999999958,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Schleich_Therizinosaurus_ln9cruulPqc__s2__k1",
+  "set": "kept",
+  "video": "Schleich_Therizinosaurus_ln9cruulPqc__s2__k1.mp4",
+  "b0": {
+   "tag": "Schleich_Therizinosaurus_ln9cruulPqc__s2__k1",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 17.2,
+   "video": "Schleich_Therizinosaurus_ln9cruulPqc__s2__k1__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Schleich_Therizinosaurus_ln9cruulPqc__s2__k1",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 21.2,
+   "video": "Schleich_Therizinosaurus_ln9cruulPqc__s2__k1__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 21.233999999998556,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "50_BLOCKS__s2__k6",
+  "set": "kept",
+  "video": "50_BLOCKS__s2__k6.mp4",
+  "b0": {
+   "tag": "50_BLOCKS__s2__k6",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "50_BLOCKS__s2__k6__b0.mp4"
+  },
+  "agpp": {
+   "tag": "50_BLOCKS__s2__k6",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 15.6,
+   "video": "50_BLOCKS__s2__k6__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 1,
+  "logged_t": 15.590000000001684,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "ZX700_mzGbdP3u6JB__s0__k0",
+  "set": "kept",
+  "video": "ZX700_mzGbdP3u6JB__s0__k0.mp4",
+  "b0": {
+   "tag": "ZX700_mzGbdP3u6JB__s0__k0",
+   "kind": "b0",
+   "outcome": "no grip (blocked on approach)",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "ZX700_mzGbdP3u6JB__s0__k0__b0.mp4"
+  },
+  "agpp": {
+   "tag": "ZX700_mzGbdP3u6JB__s0__k0",
+   "kind": "agpp",
+   "outcome": "success",
+   "success": true,
+   "grasps": 2,
+   "steps": [
+    "let go",
+    "clean"
+   ],
+   "t": 22.3,
+   "video": "ZX700_mzGbdP3u6JB__s0__k0__agpp.mp4"
+  },
+  "logged_outcome": "success",
+  "logged_grasps": 2,
+  "logged_t": 22.267999999997983,
+  "logged_b0": "no grip (blocked on approach)"
+ },
+ {
+  "tag": "Ocedar_Snap_On_Dust_Pan_And_Brush_1_ct__s0__k0",
+  "set": "kept",
+  "video": "Ocedar_Snap_On_Dust_Pan_And_Brush_1_ct__s0__k0.mp4",
+  "b0": {
+   "tag": "Ocedar_Snap_On_Dust_Pan_And_Brush_1_ct__s0__k0",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Ocedar_Snap_On_Dust_Pan_And_Brush_1_ct__s0__k0__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Ocedar_Snap_On_Dust_Pan_And_Brush_1_ct__s0__k0",
+   "kind": "agpp",
+   "outcome": "gave up",
+   "success": false,
+   "grasps": 3,
+   "steps": [
+    "let go",
+    "let go",
+    "let go"
+   ],
+   "t": 19.9,
+   "video": "Ocedar_Snap_On_Dust_Pan_And_Brush_1_ct__s0__k0__agpp.mp4"
+  },
+  "logged_outcome": "gave up",
+  "logged_grasps": 3,
+  "logged_t": 19.933999999999276,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Threshold_Porcelain_Spoon_Rest_White__s0__k0",
+  "set": "kept",
+  "video": "Threshold_Porcelain_Spoon_Rest_White__s0__k0.mp4",
+  "b0": {
+   "tag": "Threshold_Porcelain_Spoon_Rest_White__s0__k0",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Threshold_Porcelain_Spoon_Rest_White__s0__k0__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Threshold_Porcelain_Spoon_Rest_White__s0__k0",
+   "kind": "agpp",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 16.9,
+   "video": "Threshold_Porcelain_Spoon_Rest_White__s0__k0__agpp.mp4"
+  },
+  "logged_outcome": "turned in hand",
+  "logged_grasps": 1,
+  "logged_t": 16.926000000000943,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Leap_Frog_Paint_Dabber_Dot_Art_5_paint_bottles__s2__k6",
+  "set": "kept",
+  "video": "Leap_Frog_Paint_Dabber_Dot_Art_5_paint_bottles__s2__k6.mp4",
+  "b0": {
+   "tag": "Leap_Frog_Paint_Dabber_Dot_Art_5_paint_bottles__s2__k6",
+   "kind": "b0",
+   "outcome": "no reachable grasp",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 0.0,
+   "video": "Leap_Frog_Paint_Dabber_Dot_Art_5_paint_bottles__s2__k6__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Leap_Frog_Paint_Dabber_Dot_Art_5_paint_bottles__s2__k6",
+   "kind": "agpp",
+   "outcome": "gave up",
+   "success": false,
+   "grasps": 3,
+   "steps": [
+    "let go",
+    "let go",
+    "let go"
+   ],
+   "t": 20.5,
+   "video": "Leap_Frog_Paint_Dabber_Dot_Art_5_paint_bottles__s2__k6__agpp.mp4"
+  },
+  "logged_outcome": "gave up",
+  "logged_grasps": 3,
+  "logged_t": 20.507999999998958,
+  "logged_b0": "no reachable grasp"
+ },
+ {
+  "tag": "Reebok_JR_ZIG_COOPERSTOWN_MR__s8__k9",
+  "set": "kept",
+  "video": "Reebok_JR_ZIG_COOPERSTOWN_MR__s8__k9.mp4",
+  "b0": {
+   "tag": "Reebok_JR_ZIG_COOPERSTOWN_MR__s8__k9",
+   "kind": "b0",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Reebok_JR_ZIG_COOPERSTOWN_MR__s8__k9__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Reebok_JR_ZIG_COOPERSTOWN_MR__s8__k9",
+   "kind": "agpp",
+   "outcome": "gave up",
+   "success": false,
+   "grasps": 3,
+   "steps": [
+    "let go",
+    "let go",
+    "let go"
+   ],
+   "t": 19.2,
+   "video": "Reebok_JR_ZIG_COOPERSTOWN_MR__s8__k9__agpp.mp4"
+  },
+  "logged_outcome": "gave up",
+  "logged_grasps": 3,
+  "logged_t": 19.18599999999969,
+  "logged_b0": "turned in hand"
+ },
+ {
+  "tag": "Romantic_Blush_Tieks_Metallic_Italian_Leather_Ballet_Flats__s0__k5",
+  "set": "kept",
+  "video": "Romantic_Blush_Tieks_Metallic_Italian_Leather_Ballet_Flats__s0__k5.mp4",
+  "b0": {
+   "tag": "Romantic_Blush_Tieks_Metallic_Italian_Leather_Ballet_Flats__s0__k5",
+   "kind": "b0",
+   "outcome": "no grip (blocked on approach)",
+   "success": false,
+   "grasps": 1,
+   "steps": [],
+   "t": 18.0,
+   "video": "Romantic_Blush_Tieks_Metallic_Italian_Leather_Ballet_Flats__s0__k5__b0.mp4"
+  },
+  "agpp": {
+   "tag": "Romantic_Blush_Tieks_Metallic_Italian_Leather_Ballet_Flats__s0__k5",
+   "kind": "agpp",
+   "outcome": "turned in hand",
+   "success": false,
+   "grasps": 1,
+   "steps": [
+    "clean"
+   ],
+   "t": 16.1,
+   "video": "Romantic_Blush_Tieks_Metallic_Italian_Leather_Ballet_Flats__s0__k5__agpp.mp4"
+  },
+  "logged_outcome": "turned in hand",
+  "logged_grasps": 1,
+  "logged_t": 16.108000000001397,
+  "logged_b0": "no grip (blocked on approach)"
+ }
+]

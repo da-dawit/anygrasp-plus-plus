@@ -82,6 +82,10 @@
 <section class="section" id="rollouts">
   <div class="container is-max-desktop">
     <h2 class="title is-3">Videos</h2>
+    <p>The first six are final-test scenes of the nine objects, picked to show each way the detector alone fails. The
+      next twelve are kept-aside objects from the final test, drawn at random in proportion to how the outcomes split,
+      so AnyGrasp++ fails in half of them. Each replays the logged scene, and both outcomes match the log. The rest are
+      development scenes.</p>
     <video id="rollout" controls muted playsinline preload="metadata"></video>
     <p class="caption" id="rollout-caption"></p>
     <div class="chips" id="chips"></div>
@@ -254,7 +258,8 @@ python gpu/detect_grasps.py --detector gsnet --scenes results/b0_m045_v2/scenes 
 python scripts/run_b0.py run --out results/b0_m045_v2
 python scripts/run_pool.py --pool refined --out results/pool_ref     # grasps the ranking learns from
 python scripts/run_lift.py --out results/lift_dev
-MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --out results/videos</pre>
+MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --out results/videos
+MUJOCO_GL=egl python scripts/render_lift.py --picks results/final_videos/picks.json --out results/final_videos --tables results/rank_tables --logged results/final/main/agpp,results/final/new/agpp --logged-b0 results/final/main/b0/trials.csv,results/final/new/b0/trials.csv</pre>
     </div>
   </div>
 </section>
@@ -282,7 +287,14 @@ MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --
     "Victor_Reversible_Bookend": "bookend", "035_power_drill": "power drill", "048_hammer": "hammer",
     "072-a_toy_airplane": "toy airplane", "073-g_lego_duplo": "Duplo car",
     "Reef_Star_Cushion_Flipflops_Size_8_Black": "flip-flop", "HeavyDuty_Flashlight": "flashlight",
-    "SAMBA_HEMP": "sneaker", "Racoon": "toy raccoon"
+    "SAMBA_HEMP": "sneaker", "Racoon": "toy raccoon",
+    "Sonny_School_Bus": "toy school bus", "Melissa_Doug_Cart_Turtle_Block": "turtle cart",
+    "Womens_Sequin_Bahama_in_White_Sequin_yGVsSA4tOwJ": "sequin shoe",
+    "Metallic_Gold_Tieks_Italian_Leather_Ballet_Flats": "gold ballet flat",
+    "Schleich_Therizinosaurus_ln9cruulPqc": "dinosaur figure", "50_BLOCKS": "block tub", "ZX700_mzGbdP3u6JB": "sneaker",
+    "Ocedar_Snap_On_Dust_Pan_And_Brush_1_ct": "dustpan and brush", "Threshold_Porcelain_Spoon_Rest_White": "spoon rest",
+    "Leap_Frog_Paint_Dabber_Dot_Art_5_paint_bottles": "paint dabbers", "Reebok_JR_ZIG_COOPERSTOWN_MR": "kids' sneaker",
+    "Romantic_Blush_Tieks_Metallic_Italian_Leather_Ballet_Flats": "pink ballet flat"
   };
   const nice = t => NAMES[t] || t;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -295,25 +307,27 @@ MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --
   const outTxt = o => OUT[o] || o;
 
   // videos
-  const VID = D.vdir, vid = document.getElementById("rollout"), chips = document.getElementById("chips");
+  const vid = document.getElementById("rollout"), chips = document.getElementById("chips");
+  const WHERE = {"final": "Final test: ", "kept": "Final test, kept-aside object: ", "main": "Development scene: ",
+    "new": "Development scene: "};
   function caption(v) {
     const name = v.tag.split("__s")[0], shift = v.tag.split("__s")[1].split("__")[0];
-    return `${cap(nice(name))}${v.set === "new" ? " (not one of the ten)" : ""}, CoM shifted ${shift} cm. ` +
+    return `${WHERE[v.set] || ""}${nice(name)}${v.set === "new" ? " (not one of the ten)" : ""}, CoM shifted ${shift} cm. ` +
       `Detector alone: ${outTxt(v.b0.outcome)}. AnyGrasp++: ${how(v.agpp.steps, v.agpp.outcome, v.agpp.t)}.`;
   }
   function show(i, el) {
     const v = D.videos[i];
-    el.src = VID + v.video;
-    el.poster = VID + v.video.replace(".mp4", ".jpg");
+    el.src = v.dir + v.video;
+    el.poster = v.dir + v.video.replace(".mp4", ".jpg");
     return caption(v);
   }
   if (D.videos.length) {
-    const t = D.videos.findIndex(v => (v.agpp.steps || []).includes("tipped") && v.agpp.success);
+    const t = D.videos.findIndex(v => v.set === "main" && (v.agpp.steps || []).includes("tipped") && v.agpp.success);
     document.getElementById("teaser-caption").textContent = show(t >= 0 ? t : 0, document.getElementById("teaser"));
     D.videos.forEach((v, i) => {
       const b = document.createElement("button");
       b.className = "chip";
-      b.innerHTML = `<img loading="lazy" src="${VID + v.video.replace(".mp4", ".jpg")}" alt=""><span>${nice(v.tag.split("__s")[0])}, ${v.tag.split("__s")[1].split("__")[0]} cm</span>`;
+      b.innerHTML = `<img loading="lazy" src="${v.dir + v.video.replace(".mp4", ".jpg")}" alt=""><span>${nice(v.tag.split("__s")[0])}, ${v.tag.split("__s")[1].split("__")[0]} cm</span>`;
       b.onclick = () => { document.getElementById("rollout-caption").textContent = show(i, vid);
         [...chips.children].forEach((c, j) => c.classList.toggle("active", j === i)); vid.play().catch(() => {}); };
       chips.appendChild(b);

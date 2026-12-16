@@ -146,7 +146,9 @@ def sort():
 
 
 def main():
-    data = dict(videos=load("results/videos/manifest.json", []), vdir="../results/videos/",
+    videos = [dict(v, dir="../results/final_videos/") for v in load("results/final_videos/manifest.json", [])] + \
+        [dict(v, dir="../results/videos/") for v in load("results/videos/manifest.json", [])]
+    data = dict(videos=videos,
                 results=results(), final=final(), explorer=explorer(), repro=load(os.path.join(R, "reproduction.json")), pile=pile(),
                 sort=sort(),
                 gallery=[dict(name=r["name"], source=r["source"])
