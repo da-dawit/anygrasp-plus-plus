@@ -11,22 +11,22 @@ from . import physics as P
 from . import robot as RB
 from . import scene as S
 
-FINGER_W, FINGER_L = 0.01, 0.06          # graspnet's model-free collision geometry, same as the detector's check
+FINGER_W, FINGER_L = 0.01, 0.06  # graspnet's model-free collision geometry, same as the detector's check
 APPROACH_DIST, VOXEL = 0.05, 0.01
-COLL_HITS = 3                            # occupied 1 cm voxels in the finger/palm region that count as a collision
-HAND_HALF_W, HAND_HALF_T, HAND_H = 0.102, 0.032, 0.066   # Panda hand body behind the finger base [m]
-PRE = 0.10                               # approach stand-off, as in run_b0 [m]
-SWEEP_VOXEL, SWEEP_HITS = 0.005, 80      # hand sweep: this many occupied 5 mm voxels counts as blocked
+COLL_HITS = 3  # occupied 1 cm voxels in the finger/palm region that count as a collision
+HAND_HALF_W, HAND_HALF_T, HAND_H = 0.102, 0.032, 0.066  # Panda hand body behind the finger base [m]
+PRE = 0.10  # approach stand-off, as in run_b0 [m]
+SWEEP_VOXEL, SWEEP_HITS = 0.005, 80  # hand sweep: this many occupied 5 mm voxels counts as blocked
 # thresholds set on B0's 270 logged development grasps: successes stay at 0-2 collision voxels and <= 70 sweep
 # voxels, blocked approaches reach 6-12 and 100+
-MARGIN = 0.02                            # opening = measured thickness + margin [m]
-MAX_THICK = RB.MAX_OPEN - 0.01           # thicker than this at the grasp: doesn't fit [m]
-GAP = 0.01                               # a gap this wide along the closing axis separates two parts [m]
-MIN_INNER = 10                           # fewer cloud points between the fingers: it would close on air
-TIP_CLEAR = 0.003                        # fingertip corners stay this far above the table [m]
-MIN_DEPTH = 0.01                         # shallowest grasp kept after lowering it onto a thin part [m]
-MAX_MOVE = 0.04                          # slide a grasp at most this far from where the detector put it [m]
-SAME_PART = 0.01                         # and only onto a section within this of the original thickness [m]
+MARGIN = 0.02  # opening = measured thickness + margin [m]
+MAX_THICK = RB.MAX_OPEN - 0.01  # thicker than this at the grasp: doesn't fit [m]
+GAP = 0.01  # a gap this wide along the closing axis separates two parts [m]
+MIN_INNER = 10  # fewer cloud points between the fingers: it would close on air
+TIP_CLEAR = 0.003  # fingertip corners stay this far above the table [m]
+MIN_DEPTH = 0.01  # shallowest grasp kept after lowering it onto a thin part [m]
+MAX_MOVE = 0.04  # slide a grasp at most this far from where the detector put it [m]
+SAME_PART = 0.01  # and only onto a section within this of the original thickness [m]
 # first development run: moves up to 10 cm onto any section gave 58% success at |d| < 1 cm vs 84% unmoved
 
 
@@ -111,7 +111,7 @@ def check(R, t, depth, height, obj_pts, cloud_vox, cloud_fine):
     """Seat, size and check a grasp pose. Returns the adjusted grasp dict or None (with the reason)."""
     a, c = R[:, 0], R[:, 1]
     lowest = t[2] + a[2] * depth - RB.PAD_HALF * abs(R[2, 2])
-    if lowest < S.TABLE_Z + TIP_CLEAR:                   # would push the fingertips into the table: grasp shallower
+    if lowest < S.TABLE_Z + TIP_CLEAR:  # would push the fingertips into the table: grasp shallower
         if a[2] >= 0:
             return None, "table"
         depth = (t[2] - RB.PAD_HALF * abs(R[2, 2]) - S.TABLE_Z - TIP_CLEAR) / -a[2]
@@ -122,7 +122,7 @@ def check(R, t, depth, height, obj_pts, cloud_vox, cloud_fine):
         return None, "empty"
     if thick > MAX_THICK:
         return None, "too thick"
-    t = t + mid * c                                      # center the fingers on the part
+    t = t + mid * c  # center the fingers on the part
     width = min(thick + MARGIN, RB.MAX_OPEN)
     if finger_collision(cloud_vox, R, t, width, height, depth):
         return None, "collision"
@@ -187,10 +187,10 @@ def candidates(grasps_w, scores, depths, heights, obj_pts, scene_pts, target=Non
 
 
 # --- refining a detector grasp: level the hand, reach as deep as the palm allows, open as wide as fits
-PALM_TIP = 0.0463                        # palm to fingertip of the real hand [m] (FINGER_L above is graspnet's)
+PALM_TIP = 0.0463  # palm to fingertip of the real hand [m] (FINGER_L above is graspnet's)
 PALM_CLEAR = 0.002
-PALM_HITS = 3                            # occupied 5 mm voxels inside the hand body that count as touching
-DEEPER = np.arange(0.030, 0.0049, -0.005)      # extra depth tried, deepest first; never shallower than the detector [m]
+PALM_HITS = 3  # occupied 5 mm voxels inside the hand body that count as touching
+DEEPER = np.arange(0.030, 0.0049, -0.005)  # extra depth tried, deepest first; never shallower than the detector [m]
 
 
 def leveled(R, t, depth, mode):
@@ -267,10 +267,10 @@ def refined(grasps_w, scores, depths, heights, obj_pts, scene_pts, n_parents=200
 
 
 # --- our own grasps all over the object, for where the detector proposes none
-GRID = 0.0125                            # spacing of the sampled positions [m]
+GRID = 0.0125  # spacing of the sampled positions [m]
 YAWS = np.radians(np.arange(0, 180, 15))
-TIP_BELOW = (0.045, 0.035, 0.025, 0.015)      # fingertips this far below the local top, deepest first [m]
-S_DEPTH, S_HEIGHT = 0.03, 0.02           # depth and finger height in graspnet's convention
+TIP_BELOW = (0.045, 0.035, 0.025, 0.015)  # fingertips this far below the local top, deepest first [m]
+S_DEPTH, S_HEIGHT = 0.03, 0.02  # depth and finger height in graspnet's convention
 
 
 def sampled(obj_pts, scene_pts):
@@ -292,7 +292,7 @@ def sampled(obj_pts, scene_pts):
             last = None
             for below in TIP_BELOW:
                 tip_z = max(top - below, S.TABLE_Z + TIP_CLEAR)
-                if last is not None and abs(tip_z - last) < 1e-6:      # held up by the table, same grasp again
+                if last is not None and abs(tip_z - last) < 1e-6:  # held up by the table, same grasp again
                     continue
                 last = tip_z
                 if top - tip_z < MIN_DEPTH:

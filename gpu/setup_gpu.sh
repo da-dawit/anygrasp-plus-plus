@@ -60,9 +60,9 @@ else
   if [ ! -x $CU/bin/nvcc ]; then
     mkdir -p /root/dl && cd /root/dl
     aria2c -q -c -x16 -s16 -k8M --file-allocation=none $CUDA_RUN
-    before=$(readlink -e /usr/local/cuda || true)   # empty if the image has no CUDA
+    before=$(readlink -e /usr/local/cuda || true)  # empty if the image has no CUDA
     sh $(basename $CUDA_RUN) --silent --toolkit --toolkitpath=$CU --override --no-man-page --tmpdir=/root/dl
-    if [ -n "$before" ]; then ln -sfn "$before" /usr/local/cuda; fi   # keep the image's default CUDA
+    if [ -n "$before" ]; then ln -sfn "$before" /usr/local/cuda; fi  # keep the image's default CUDA
     rm -f $(basename $CUDA_RUN)
   fi
   export CUDA_HOME=$CU PATH=$CU/bin:$PATH CC=gcc-11 CXX=g++-11 TORCH_CUDA_ARCH_LIST="$ARCH" MAX_JOBS=48

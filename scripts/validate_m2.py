@@ -12,10 +12,10 @@ from multiprocessing import Pool
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from anygrasp_pp import m2 as M2  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
-from anygrasp_pp.rig_trial import a_peak  # noqa: E402
+from anygrasp_pp import m2 as M2
+from anygrasp_pp import robot as RB
+from anygrasp_pp import scene as S
+from anygrasp_pp.rig_trial import a_peak
 
 
 def one(args):

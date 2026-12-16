@@ -17,14 +17,14 @@ from multiprocessing import Pool
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from anygrasp_pp import objects as O  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
+from anygrasp_pp import objects as O
+from anygrasp_pp import scene as S
 
 YAWS = (0, 90, 180, 270)
 SETTLE_T = 1.0
 MAX_WIDTH = 0.08
-ON_OBJECT_Z = 0.005       # grasp center at least this far above the table
-MAX_SETTLE_MM = 5.0       # a resting pose that moves more than this in 1 s (at shift 0 or 8 cm) is not a rest
+ON_OBJECT_Z = 0.005  # grasp center at least this far above the table
+MAX_SETTLE_MM = 5.0  # a resting pose that moves more than this in 1 s (at shift 0 or 8 cm) is not a rest
 
 
 def place(ob, pose, yaw_deg):
@@ -88,7 +88,7 @@ def render_one(args):
         x_cam, y_cam = d.cam_xmat[cid].reshape(3, 3)[:, 0], d.cam_xmat[cid].reshape(3, 3)[:, 1]
         R_wc, p_wc = S.R_world_cv(x_cam, y_cam), d.cam_xpos[cid].copy()
         K = S.camera_K()
-        if noise:   # seeded per scene, so a rerun gives the same noisy image
+        if noise:  # seeded per scene, so a rerun gives the same noisy image
             rng = np.random.default_rng(zlib.crc32(f"{name}|{yaw}".encode()))
             depth = S.realsense_depth(depth, depth_r, K, rng)
         pts = S.backproject(depth, K)

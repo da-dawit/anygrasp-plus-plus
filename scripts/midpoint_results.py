@@ -14,7 +14,7 @@ from collections import defaultdict
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from m2_learn import design, fit_logistic  # noqa: E402
+from m2_learn import design, fit_logistic
 
 N_BOOT = 4000
 
@@ -44,11 +44,11 @@ def score(F, p_cal, run, label):
     def ok(f):
         return bool(f and f["ok"])
 
-    def two(c, key):                     # first choice, then one blind retry with the next in the same order
+    def two(c, key):  # first choice, then one blind retry with the next in the same order
         o = sorted(c, key=key, reverse=True)
         return ok(o[0] if o else None) or ok(o[1] if len(o) > 1 else None)
 
-    det = lambda f: -f["cand"]                                   # detector order
+    det = lambda f: -f["cand"]  # detector order
     cal = lambda f: (f["p_cal"], -f["cand"])
     policies = {
         "B0 (detector's first reachable grasp)": lambda c: ok(first(c, det)),
@@ -102,7 +102,7 @@ def main():
     p_cv = loo_scores(F, X, y)
     out, by, scenes, info = score(F, p_cv, a.run, "held-out objects")
     json.dump(out, open(os.path.join(a.out, "policies.json"), "w"), indent=1)
-    if a.test:   # held-out scenes: the model is fitted once on every development candidate, then frozen
+    if a.test:  # held-out scenes: the model is fitted once on every development candidate, then frozen
         model, _ = fit_logistic(X, y)
         T = list(csv.DictReader(open(os.path.join(a.test, "candidates_features.csv"))))
         out_t, _, _, _ = score(T, model(design(T)), a.test, "frozen, fresh scenes")

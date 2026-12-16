@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The final test: the ten objects on seeds 12-17 and the kept-aside half of the 21 other objects
+# The final test: the nine objects on seeds 12-17 and the 21 kept-aside objects, half of the 42 other objects
 # (results/train/new_test.csv, ten scenes each, listed in TAGS), every method on the same scenes.
 #
 #   OUT=results/final TAGS=$(cat results/train/new_test_tags.txt) bash gpu/final_run.sh

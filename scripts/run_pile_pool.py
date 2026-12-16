@@ -22,25 +22,25 @@ import zlib
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(v, "1")
 
-import numpy as np  # noqa: E402
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_lift as L  # noqa: E402
-import run_pile as P  # noqa: E402
-import run_pool as RP  # noqa: E402
-from anygrasp_pp import clutter as C  # noqa: E402
-from anygrasp_pp import farm  # noqa: E402
-from anygrasp_pp import pile as PL  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
+import run_lift as L
+import run_pile as P
+import run_pool as RP
+from anygrasp_pp import clutter as C
+from anygrasp_pp import farm
+from anygrasp_pp import pile as PL
+from anygrasp_pp import robot as RB
 
-HOLD = 1.0               # still at the top for this long before judging [s]
-HELD_UP = 0.05           # the object counts as held if it is this much higher than at the start [m]
+HOLD = 1.0  # still at the top for this long before judging [s]
+HELD_UP = 0.05  # the object counts as held if it is this much higher than at the start [m]
 
 
 def hits(T, view, gr):
     """Cloud points inside the real arm, hand or open fingers anywhere between the pre-grasp and the grasp (up to 50)."""
-    view.blocked(T, gr)                       # builds the voxel cloud and its tree once
+    view.blocked(T, gr)  # builds the voxel cloud and its tree once
     hit = set()
     for s in np.linspace(0.0, 1.0, P.CLEAR_STEPS):
         hit |= T.shape.inside(T.dk, (1 - s) * gr["q_pre"] + s * gr["q_g"], gr["width"] + 0.01, view.fine, view.tree)
@@ -107,8 +107,8 @@ def run_pile(args):
     try:
         T0 = P.Pile(p)
         n = len(objs)
-        view = P.View(scene, grasps, "agpp_gs", None, [0] * n)    # the detector's grasps, checked per object
-        if sampled:                                                # no detector here: our own grasps (mechanics test)
+        view = P.View(scene, grasps, "agpp_gs", None, [0] * n)  # the detector's grasps, checked per object
+        if sampled:  # no detector here: our own grasps (mechanics test)
             for k in view.ids:
                 view.sample(k)
         cloud = C.Cloud(scene, tote)
@@ -156,7 +156,7 @@ def main():
                 stopped.setdefault((r["tag"], r["obj"]), []).append(r["cand"])
         jobs = [(os.path.join(a.out, "piles", t + ".npz"), a.out, a.per_object, a.sampled, k, ii)
                 for (t, k), ii in sorted(stopped.items()) if (t, k) not in done]
-    for t in tags if not a.go_on else []:         # one job per object, so that all cores are busy
+    for t in tags if not a.go_on else []:  # one job per object, so that all cores are busy
         path = os.path.join(a.out, "piles", t + ".npz")
         n = len(json.loads(str(np.load(path, allow_pickle=True)["objects"])))
         jobs += [(path, a.out, a.per_object, a.sampled, k, None) for k in range(n) if (t, k) not in done]

@@ -17,9 +17,9 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_b0 as B  # noqa: E402
-from anygrasp_pp import objects as O  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
+import run_b0 as B
+from anygrasp_pp import objects as O
+from anygrasp_pp import scene as S
 
 W, H = 900, 700
 

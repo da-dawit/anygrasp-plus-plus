@@ -21,31 +21,31 @@ import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from anygrasp_pp import objects as O  # noqa: E402
-from anygrasp_pp import physics as P  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
+from anygrasp_pp import objects as O
+from anygrasp_pp import physics as P
+from anygrasp_pp import robot as RB
+from anygrasp_pp import scene as S
 
 MODELS = {"gso": os.environ.get("GSO_MODELS", "/root/src/mujoco_scanned_objects/models"),
           "ycb": os.environ.get("YCB_MODELS", "/root/src/ycb/models")}
-SEEDS = 6                # development seeds 0-5; the final comparison uses fresh seeds (--seeds)
-JITTER = 0.03            # m, uniform xy jitter of the resting position
+SEEDS = 6  # development seeds 0-5; the final comparison uses fresh seeds (--seeds)
+JITTER = 0.03  # m, uniform xy jitter of the resting position
 COLLISION = "coacd"
-MASS_KG = float(os.environ.get("B0_MASS", O.MASS))   # object mass [kg]
-MAX_TILT = 10.0          # deg
-MAX_WIDTH = 0.08         # max reported grasp width [m]
-D3_DEG = 30.0            # max approach angle from straight down [deg]
-PRE = 0.10               # pre-grasp stand-off along the approach [m]
+MASS_KG = float(os.environ.get("B0_MASS", O.MASS))  # object mass [kg]
+MAX_TILT = 10.0  # deg
+MAX_WIDTH = 0.08  # max reported grasp width [m]
+D3_DEG = 30.0  # max approach angle from straight down [deg]
+PRE = 0.10  # pre-grasp stand-off along the approach [m]
 LIFT_H, LIFT_T, HOLD_T = 0.10, 1.2, 2.0
 T_SETTLE, T_REACH, T_DESCEND, T_CONVERGE, T_CLOSE, T_SQUEEZE = 1.0, 2.5, 1.5, 1.0, 0.5, 0.5
 T_UP, T_ACROSS, T_CARRY_JOINT, T_LOWER, T_RELEASE, T_RETRACT, T_AFTER = 2.0, 3.5, 4.0, 1.5, 0.5, 0.8, 0.5
-RETRACT_H = 0.10         # hand moves up this far after opening, before the bin check [m]
-BIN_ABOVE = 0.40         # TCP height above the bin center for the carry [m]
-BIN_YAWS = (0, 45, -45, 90, -90, 135, -135, 180)   # wrist turns tried for the carry [deg]
-RELEASE_CLEAR = 0.02     # lowest object point this far above the bin floor at release [m]
-DEPTH_ADD = float(os.environ.get("DEPTH_ADD", 0.0))   # probe: push each grasp this much deeper [m] (0 = as detected)
-TIP_CLEAR = 0.003        # the deepened fingertips stay this far above the table [m]
-FRAME_HOOK = None        # set by scripts/render_rollouts.py to record a trial; it only reads the state
+RETRACT_H = 0.10  # hand moves up this far after opening, before the bin check [m]
+BIN_ABOVE = 0.40  # TCP height above the bin center for the carry [m]
+BIN_YAWS = (0, 45, -45, 90, -90, 135, -135, 180)  # wrist turns tried for the carry [deg]
+RELEASE_CLEAR = 0.02  # lowest object point this far above the bin floor at release [m]
+DEPTH_ADD = float(os.environ.get("DEPTH_ADD", 0.0))  # probe: push each grasp this much deeper [m] (0 = as detected)
+TIP_CLEAR = 0.003  # the deepened fingertips stay this far above the table [m]
+FRAME_HOOK = None  # set by scripts/render_rollouts.py to record a trial; it only reads the state
 
 
 def deepened(R, t, depth):
@@ -83,12 +83,12 @@ def build(tr, cache={}):
     import mujoco
     key = (tr["source"], tr["name"])
     if key not in cache:
-        cache.clear()                     # one object per worker, 128 workers caching every object ran out of memory
+        cache.clear()  # one object per worker, 128 workers caching every object ran out of memory
         model_dir = os.path.join(MODELS[tr["source"]], tr["name"])
         ob = O.build(model_dir, collision=COLLISION, mass=MASS_KG)
         cache[key] = (model_dir, ob, S.rest_poses(ob)[0])
     model_dir, ob, pose = cache[key]
-    rng = np.random.default_rng(zlib.crc32(f"{tr['name']}|{tr['seed']}".encode()))   # same pose at every shift
+    rng = np.random.default_rng(zlib.crc32(f"{tr['name']}|{tr['seed']}".encode()))  # same pose at every shift
     yaw = rng.uniform(0, 360)
     jit = rng.uniform(-JITTER, JITTER, 2)
     R, z = pose[0], pose[1]
@@ -157,10 +157,10 @@ def choose_grasp(m, arm, scene, cache, skip=0):
         tried += 1
         skip_before = skip
         for flip in (False, True):
-            if skip != skip_before:       # this grasp was reachable and skipped: move to the next grasp
+            if skip != skip_before:  # this grasp was reachable and skipped: move to the next grasp
                 break
             R = Rw[i].copy()
-            if flip:                       # 180 deg about the approach axis
+            if flip:  # 180 deg about the approach axis
                 R[:, 1:] *= -1
             dep = deepened(R, tw[i], float(g[i, 3]))
             p_g, R_g = RB.grasp_to_tcp(R, tw[i], dep)
@@ -170,11 +170,11 @@ def choose_grasp(m, arm, scene, cache, skip=0):
             q_l, ok3, _, _ = arm.ik(dk, p_g + [0, 0, LIFT_H], R_g, q_g)
             if not (ok1 and ok2 and ok3):
                 continue
-            for yaw in BIN_YAWS:          # the wrist may turn about the vertical on the way to the bin
+            for yaw in BIN_YAWS:  # the wrist may turn about the vertical on the way to the bin
                 c_, s_ = np.cos(np.radians(yaw)), np.sin(np.radians(yaw))
                 R_b = np.array([[c_, -s_, 0], [s_, c_, 0], [0, 0, 1.0]]) @ R_g
                 q_b, ok4, _, _ = arm.ik(dk, S.BIN_CENTER + [0, 0, BIN_ABOVE], R_b, q_l)
-                if ok4 and skip > 0:      # a reachable grasp, but the caller wants a later one
+                if ok4 and skip > 0:  # a reachable grasp, but the caller wants a later one
                     skip -= 1
                     break
                 if ok4:
@@ -221,7 +221,7 @@ def lowest_point(m, d, geoms):
     """Lowest z of the object's collision meshes, exact from the vertices."""
     z = np.inf
     for g in geoms:
-        if m.geom_type[g] != 7 or not (m.geom_contype[g] or m.geom_conaffinity[g]):    # 7 = mesh
+        if m.geom_type[g] != 7 or not (m.geom_contype[g] or m.geom_conaffinity[g]):  # 7 = mesh
             continue
         mid = m.geom_dataid[g]
         v = m.mesh_vert[m.mesh_vertadr[mid]:m.mesh_vertadr[mid] + m.mesh_vertnum[mid]]
@@ -407,7 +407,7 @@ def run_one(args):
         p_b = S.BIN_CENTER + [0, 0, BIN_ABOVE]
         lower = line_qs(arm, dk, p_b, p_b - [0, 0, min(drop, BIN_ABOVE - 0.05)], gr["R_b"], q_top)
         t0 = d.time
-        while d.time - t0 < T_LOWER:        # placing: bin contact isn't a grasp failure, so no tracking
+        while d.time - t0 < T_LOWER:  # placing: bin contact isn't a grasp failure, so no tracking
             q, qd, qdd = along(lower, T_LOWER, d.time - t0)
             step(q, qd, grip, qdd)
         t0 = d.time
@@ -443,7 +443,7 @@ def run_one(args):
         elif log["dropped"]:
             outcome = "dropped"
         elif np.linalg.norm(d.xipos[obj][:2] - S.BIN_CENTER[:2]) > 1.0:
-            outcome = "ejected at release (simulation)"   # a rare contact blow-up, flagged rather than hidden
+            outcome = "ejected at release (simulation)"  # a rare contact blow-up, flagged rather than hidden
         else:
             outcome = "missed the bin"
         rec.update(outcome=outcome, success=success, in_bin=in_bin, **log)

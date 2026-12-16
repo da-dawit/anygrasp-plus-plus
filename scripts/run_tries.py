@@ -21,31 +21,31 @@ import zlib
 from multiprocessing import Pool
 
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
-    os.environ.setdefault(v, "1")        # one thread per worker, the workers already fill the cores
+    os.environ.setdefault(v, "1")  # one thread per worker, the workers already fill the cores
 
-import numpy as np  # noqa: E402
-from scipy import ndimage  # noqa: E402
-from scipy.spatial import cKDTree  # noqa: E402
-from scipy.spatial.transform import Rotation as Rot  # noqa: E402
+import numpy as np
+from scipy import ndimage
+from scipy.spatial import cKDTree
+from scipy.spatial.transform import Rotation as Rot
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_b0 as B  # noqa: E402
-import run_loop as RL  # noqa: E402
-import run_m3 as M3  # noqa: E402
-import run_pool as RP  # noqa: E402
-from anygrasp_pp import feel as L  # noqa: E402
-from anygrasp_pp import m2 as M2  # noqa: E402
-from anygrasp_pp import rank as K  # noqa: E402
-from anygrasp_pp import register as G  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
+import run_b0 as B
+import run_loop as RL
+import run_m3 as M3
+import run_pool as RP
+from anygrasp_pp import feel as L
+from anygrasp_pp import m2 as M2
+from anygrasp_pp import rank as K
+from anygrasp_pp import register as G
+from anygrasp_pp import robot as RB
+from anygrasp_pp import scene as S
 
-LOW = 0.3                # best refined grasp below this: our own grasps are added
-GROW = 6                 # robot outline in the depth image grown by this [px]
-MIN_SEEN = 300           # fewer object points next to the hand: no turn reading
-MAX_FIT = 2.0            # clouds fit worse than this: no turn reading [mm]
-FUSE_SD = 0.01           # beliefs of two lifts agree within about this [m]
+LOW = 0.3  # best refined grasp below this: our own grasps are added
+GROW = 6  # robot outline in the depth image grown by this [px]
+MIN_SEEN = 300  # fewer object points next to the hand: no turn reading
+MAX_FIT = 2.0  # clouds fit worse than this: no turn reading [mm]
+FUSE_SD = 0.01  # beliefs of two lifts agree within about this [m]
 MODELS = {}
 
 
@@ -87,7 +87,7 @@ def turned(old, new, gr):
     up = np.array([0, 0, M3.TEST_H])
     best = None
     c = gr["R_g"][:, 1]
-    for deg in (-12, -6, 0, 6, 12):                       # it mostly turns about the closing axis
+    for deg in (-12, -6, 0, 6, 12):  # it mostly turns about the closing axis
         R0 = Rot.from_rotvec(np.radians(deg) * c).as_matrix()
         p = gr["p_g"]
         # the object moved by x -> R0 (x - p) + p + up; the fit goes back, from the partial cloud to the full one
@@ -188,7 +188,7 @@ def run_scene(args):
             n = len(s["t"])
             b = L.belief(s["t"], s["F"] + rng.normal(0, RL.NOISE_F, (n, 3)), s["M"] + rng.normal(0, RL.NOISE_M, (n, 3)),
                          s["p"], obj[::max(1, len(obj) // 4000)], RL.W)
-            if b is not None:                             # back to the object frame of the first image
+            if b is not None:  # back to the object frame of the first image
                 c = (np.c_[b[0], np.full(len(b[0]), M2.com_prior(obj)[0][2])] - pose[1]) @ pose[0]
                 beliefs.append((c[:, :2], b[1]))
             T.set_down_and_park(res)
@@ -240,7 +240,7 @@ def main():
     if a.first == "agpp" and todo:
         tab = K.table(a.dev, a.dev_data)
         for name in sorted({t["name"] for t in todo}):
-            key = name if name in set(tab["name"]) else None       # not a development object: one model for all
+            key = name if name in set(tab["name"]) else None  # not a development object: one model for all
             MODELS[name] = MODELS[key] if key in MODELS else K.Model(tab, name)
             MODELS.setdefault(key, MODELS[name])
     with Pool(a.jobs, maxtasksperchild=10) as workers, open(parts, "a") as f:

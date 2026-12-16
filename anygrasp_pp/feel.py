@@ -15,15 +15,15 @@ from scipy.spatial import cKDTree
 
 from . import m2 as M2
 
-MIN_CARRY = 0.05         # the hand carries less than this share of the weight: it isn't holding the object
-FULL_CARRY = 0.98        # more than this: the object is off the table and the wrist reads the CoM directly
-T_TIP = 0.5              # the far end is the only contact from here on [s]
-T_HOLD = 1.3             # start of the still part of the hold [s]
-GRID = 0.0075            # contact grid [m]
-IN_FOOT, FOOT_SD = 0.01, 0.005      # contact and CoM at most this far outside the visible footprint [m]
-COM_SD = 0.04            # spread of the CoM around the visible center before touching [m]
-MZ_SD = 0.01             # z balance error of one reading: sensor noise and small motion [N m]
-CORR = 10                # readings this many samples apart count as independent
+MIN_CARRY = 0.05  # the hand carries less than this share of the weight: it isn't holding the object
+FULL_CARRY = 0.98  # more than this: the object is off the table and the wrist reads the CoM directly
+T_TIP = 0.5  # the far end is the only contact from here on [s]
+T_HOLD = 1.3  # start of the still part of the hold [s]
+GRID = 0.0075  # contact grid [m]
+IN_FOOT, FOOT_SD = 0.01, 0.005  # contact and CoM at most this far outside the visible footprint [m]
+COM_SD = 0.04  # spread of the CoM around the visible center before touching [m]
+MZ_SD = 0.01  # z balance error of one reading: sensor noise and small motion [N m]
+CORR = 10  # readings this many samples apart count as independent
 
 
 def com_from_contact(F, M, p, e, W):

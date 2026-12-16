@@ -26,28 +26,28 @@ import zlib
 from multiprocessing import Pool
 
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
-    os.environ.setdefault(v, "1")        # one thread per worker, the workers already fill the cores
+    os.environ.setdefault(v, "1")  # one thread per worker, the workers already fill the cores
 
-import numpy as np  # noqa: E402
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_b0 as B  # noqa: E402
-import run_m3 as M3  # noqa: E402
-import run_pool as RP  # noqa: E402
-from anygrasp_pp import feel as L  # noqa: E402
-from anygrasp_pp import m2 as M2  # noqa: E402
-from anygrasp_pp import physics as P  # noqa: E402
-from anygrasp_pp import rank as K  # noqa: E402
-from anygrasp_pp import register as G  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import torque as TQ  # noqa: E402
+import run_b0 as B
+import run_m3 as M3
+import run_pool as RP
+from anygrasp_pp import feel as L
+from anygrasp_pp import m2 as M2
+from anygrasp_pp import physics as P
+from anygrasp_pp import rank as K
+from anygrasp_pp import register as G
+from anygrasp_pp import robot as RB
+from anygrasp_pp import torque as TQ
 
 W = B.MASS_KG * P.G
-NOISE_F, NOISE_M = 0.05, 0.003       # per reading [N, N m], about a small wrist force sensor
-NOISE_TAU = 0.1                      # per reading and joint [N m]
+NOISE_F, NOISE_M = 0.05, 0.003  # per reading [N, N m], about a small wrist force sensor
+NOISE_TAU = 0.1  # per reading and joint [N m]
 RULES = ("blind", "center", "feel", "noisy", "joint", "oracle")
-MODELS = {}                          # object -> model fit without that object, filled before the workers start
+MODELS = {}  # object -> model fit without that object, filled before the workers start
 
 
 def same_grasp(p, a, tried):

@@ -15,17 +15,17 @@ from .physics import MU, FN, MASS, A_PAD, torsional_mu
 ROOT = Path(__file__).resolve().parents[1]
 FRANKA = ROOT / "assets" / "menagerie" / "franka_emika_panda"
 
-BOX_HALF = (0.10, 0.02, 0.02)   # default object half sizes [m]
-X_HIDDEN = 0.09                 # where the hidden weight sits along the long axis [m]
-PAD_CENTER_Z = 0.0445           # pad center along the finger's z axis (Menagerie fingertip_pad_collision_1)
-PAD_Z = 0.0584 + PAD_CENTER_Z   # hand origin -> pad center along the hand's z axis [m]
-PAD_HALF = 0.0085               # half side of the fingertip face [m] (Menagerie: 17 x 17 mm)
-PAD_FACE_Y = 0.0                # fingertip face in the finger frame (Menagerie's protruding pads end at y = 0)
-GRID_N = 4                      # grid pad: GRID_N x GRID_N points at the cell centers of the face
-GRID_R = 0.0015                 # radius of each grid point sphere [m]
+BOX_HALF = (0.10, 0.02, 0.02)  # default object half sizes [m]
+X_HIDDEN = 0.09  # where the hidden weight sits along the long axis [m]
+PAD_CENTER_Z = 0.0445  # pad center along the finger's z axis (Menagerie fingertip_pad_collision_1)
+PAD_Z = 0.0584 + PAD_CENTER_Z  # hand origin -> pad center along the hand's z axis [m]
+PAD_HALF = 0.0085  # half side of the fingertip face [m] (Menagerie: 17 x 17 mm)
+PAD_FACE_Y = 0.0  # fingertip face in the finger frame (Menagerie's protruding pads end at y = 0)
+GRID_N = 4  # grid pad: GRID_N x GRID_N points at the cell centers of the face
+GRID_R = 0.0015  # radius of each grid point sphere [m]
 
-OPEN, CLOSED = 0.04, -0.01      # grip targets (tendon length = finger position); CLOSED is past contact
-CLOSE_SPEED = 0.1               # [m/s], Franka Hand max finger speed
+OPEN, CLOSED = 0.04, -0.01  # grip targets (tendon length = finger position); CLOSED is past contact
+CLOSE_SPEED = 0.1  # [m/s], Franka Hand max finger speed
 
 # friction is made hard by the noslip solver. noslip_iterations is only a cap (it stops at tolerance): 20 left
 # 0.8 deg of false creep on the grid pad, 2000/5000/20000 give identical results even misaligned (500 does not).
@@ -39,7 +39,7 @@ CONTACT = dict(solref="-5537.89 -148.834", solimp="0.95 0.95 0.001", noslip=2000
 CONTACT_V1 = dict(solref="0.01 1", solimp="0.95 0.99 0.001", noslip=2000)
 # hard plastic pads (0.003-0.007 mm sink), sensitivity case since misaligned grasps depend a lot on pad softness
 RIGID_CONTACT = dict(solref="0.004 1", solimp="0.99 0.999 0.001", noslip=2000)
-DEFAULT_CONTACT = dict(solref=None, solimp=None, noslip=0)       # MuJoCo defaults, for comparison only
+DEFAULT_CONTACT = dict(solref=None, solimp=None, noslip=0)  # MuJoCo defaults, for comparison only
 
 
 def grid_points(n=GRID_N, half=PAD_HALF):
@@ -75,8 +75,8 @@ def _grip_actuator(grip, fn):
     if grip == "force":
         # stiff position servo on the finger tendon, force clamped at 2 fn. the target runs past the object, so
         # once the fingers are blocked the clamp is active and each pad gets exactly fn
-        kp = 2 * fn / 0.005                      # saturates 5 mm past contact
-        kv = 2 * (kp * 0.23) ** 0.5              # critical damping; 0.23 kg = tendon-space finger inertia
+        kp = 2 * fn / 0.005  # saturates 5 mm past contact
+        kv = 2 * (kp * 0.23) ** 0.5  # critical damping; 0.23 kg = tendon-space finger inertia
         return (f'<general name="grip" tendon="split" ctrlrange="{CLOSED} {OPEN}" forcerange="{-2*fn} {2*fn}" '
                 f'gainprm="{kp} 0 0" biasprm="0 {-kp} {-kv}" dyntype="none" biastype="affine"/>')
     raise ValueError(grip)
@@ -88,7 +88,7 @@ def object_mu3(pads, mu, a):
     return torsional_mu(mu, a) if pads == "point" else 1e-6
 
 
-MIDAIR_Z = 0.30                 # object center height for mid-air grasps (gravity off until the lift)
+MIDAIR_Z = 0.30  # object center height for mid-air grasps (gravity off until the lift)
 
 
 def _quat_mul(a, b):
@@ -138,12 +138,12 @@ def build_xml(d, grip="force", pads="grid", mu=MU, a=A_PAD, fn=FN, mass=MASS, co
     if midair:
         z_center = MIDAIR_Z
     yaw, roll = np.radians(yaw_deg), np.radians(roll_deg)
-    q_roll = (np.cos(roll / 2), np.sin(roll / 2), 0.0, 0.0)                 # about world x (the long axis)
+    q_roll = (np.cos(roll / 2), np.sin(roll / 2), 0.0, 0.0)  # about world x (the long axis)
     q_obj = " ".join(f"{v:.9f}" for v in _quat_mul(q_roll, (np.cos(yaw / 2), 0.0, 0.0, np.sin(yaw / 2))))
     q_wrist = " ".join(f"{v:.9f}" for v in q_roll)
     # pad center sits at the object center (+ offset): the wrist frame is rolled, the pad is PAD_Z "down" in it
     c, s = np.cos(roll), np.sin(roll)
-    pad_to_wrist = np.array([0.0, -s * PAD_Z, c * PAD_Z])                  # R_x(roll) @ (0, 0, PAD_Z)
+    pad_to_wrist = np.array([0.0, -s * PAD_Z, c * PAD_Z])  # R_x(roll) @ (0, 0, PAD_Z)
     hp = np.array([0.0, 0.0, z_center]) + pad_to_wrist + np.asarray(offset, float)
     hand_pos = f"{hp[0]:.9f} {hp[1]:.9f} {hp[2]:.9f}"
     finger = lambda name, quat: f"""

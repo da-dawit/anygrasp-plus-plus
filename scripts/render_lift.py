@@ -14,15 +14,15 @@ import sys
 from multiprocessing import get_context
 
 os.environ.setdefault("B0_MASS", "0.45")
-import numpy as np  # noqa: E402
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import render_plain as RPL  # noqa: E402  (plain floor and sky, visual only)
-import run_b0 as B  # noqa: E402
-import run_lift as L  # noqa: E402
-import run_m3 as M3  # noqa: E402
-from anygrasp_pp import rank as K  # noqa: E402
+import render_plain as RPL  # (plain floor and sky, visual only)
+import run_b0 as B
+import run_lift as L
+import run_m3 as M3
+from anygrasp_pp import rank as K
 
 FPS, W, H = 30, 960, 720
 LABEL = {"b0": "Detector alone", "agpp": "AnyGrasp++"}
@@ -77,7 +77,7 @@ class Film(RPL.Film):
 def film(job):
     tr, data, kind, path = job
     done = path.replace(".mp4", ".json")
-    if os.path.exists(done) and os.path.exists(path):          # filmed before: keep it
+    if os.path.exists(done) and os.path.exists(path):  # filmed before: keep it
         return json.load(open(done))
     f = Film(path, LABEL[kind])
     if kind == "b0":
@@ -128,7 +128,7 @@ def main():
     trs, names = {}, {p["tag"].split("__s")[0] for p in picks}
     for s in {p["set"] for p in picks}:
         data, csv_, seeds = sets[s]
-        only = os.path.join(a.out, f".objects_{s}.csv")          # only the objects in the clips need their models
+        only = os.path.join(a.out, f".objects_{s}.csv")  # only the objects in the clips need their models
         rows = [r for r in csv.DictReader(open(csv_)) if r["name"] in names]
         with open(only, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -143,7 +143,7 @@ def main():
     else:
         tab = K.table(a.dev, a.dev_data)
     todo = [p for p in picks if not os.path.exists(os.path.join(a.out, f"{p['tag']}__agpp.json"))]
-    for name in sorted({trs[p["tag"]][0]["name"] for p in todo}):           # only for scenes not filmed yet
+    for name in sorted({trs[p["tag"]][0]["name"] for p in todo}):  # only for scenes not filmed yet
         L.MODELS[name] = K.Model(tab, name, jobs=a.jobs)
     jobs = [(trs[p["tag"]][0], trs[p["tag"]][1], k, os.path.join(a.out, f"{p['tag']}__{k}.mp4"))
             for p in picks for k in ("b0", "agpp")]

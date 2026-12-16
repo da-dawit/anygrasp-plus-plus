@@ -14,11 +14,11 @@ from multiprocessing import Pool
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from anygrasp_pp import m2 as M2  # noqa: E402
-from anygrasp_pp import physics as P  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
-from anygrasp_pp.rig_trial import a_peak  # noqa: E402
+from anygrasp_pp import m2 as M2
+from anygrasp_pp import physics as P
+from anygrasp_pp import robot as RB
+from anygrasp_pp import scene as S
+from anygrasp_pp.rig_trial import a_peak
 
 
 def features(args):
@@ -62,7 +62,7 @@ def main():
     succ = lambda f: f["success"] == "True"
     dstar_true = lambda f: float(f["dstar_lift_cm"] or 0) / 100
 
-    def known_com(f):    # ideal M3: true |d|, predicted d*
+    def known_com(f):  # ideal M3: true |d|, predicted d*
         return 1.0 if float(f["lever_arm_cm"] or 99) / 100 < f["dstar_pred"] else 0.0
 
     policies = {

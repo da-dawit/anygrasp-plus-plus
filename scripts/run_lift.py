@@ -20,53 +20,53 @@ import traceback
 import zlib
 
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
-    os.environ.setdefault(v, "1")        # one thread per worker, the workers already fill the cores
+    os.environ.setdefault(v, "1")  # one thread per worker, the workers already fill the cores
 
-import numpy as np  # noqa: E402
-from scipy.spatial.transform import Rotation as Rot  # noqa: E402
+import numpy as np
+from scipy.spatial.transform import Rotation as Rot
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_b0 as B  # noqa: E402
-import run_loop as RL  # noqa: E402
-import run_m3 as M3  # noqa: E402
-import run_pool as RP  # noqa: E402
-import run_tries as RT  # noqa: E402
-from anygrasp_pp import farm  # noqa: E402
-from anygrasp_pp import feel  # noqa: E402
-from anygrasp_pp import m2 as M2  # noqa: E402
-from anygrasp_pp import rank as K  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
+import run_b0 as B
+import run_loop as RL
+import run_m3 as M3
+import run_pool as RP
+import run_tries as RT
+from anygrasp_pp import farm
+from anygrasp_pp import feel
+from anygrasp_pp import m2 as M2
+from anygrasp_pp import rank as K
+from anygrasp_pp import robot as RB
+from anygrasp_pp import scene as S
 
 W = RL.W
-DT = 0.01                # the lift is steered in steps of this [s]
+DT = 0.01  # the lift is steered in steps of this [s]
 UP = np.array([0.0, 0.0, 1.0])
 
 # first centimeters of the lift
-RISE_V, RISE_A = 0.015, 0.15          # [m/s, m/s^2]
-CUTS = ((0.01, 0.60), (0.02, 0.96))   # at this height [m] a good lift carries at least this share of the weight
-T_READ = 0.15            # stop and read this long when it is failing [s]
-HALF = 0.5               # below this share the object isn't worth tipping
-FILTER = 0.03            # low pass on the wrist [s]
+RISE_V, RISE_A = 0.015, 0.15  # [m/s, m/s^2]
+CUTS = ((0.01, 0.60), (0.02, 0.96))  # at this height [m] a good lift carries at least this share of the weight
+T_READ = 0.15  # stop and read this long when it is failing [s]
+HALF = 0.5  # below this share the object isn't worth tipping
+FILTER = 0.03  # low pass on the wrist [s]
 
 # tipping
-TIP_MAX, TIP_V, TIP_A = np.radians(60), 0.5, 0.5     # [rad, rad/s, rad/s^2]
+TIP_MAX, TIP_V, TIP_A = np.radians(60), 0.5, 0.5  # [rad, rad/s, rad/s^2]
 GIVE, GIVE_MAX = 0.4, np.radians(20)  # the hand gives way to the twist it feels [rad/s per N m, rad]
-LOW = 0.02               # cloud points below this height can be the edge the object turns about [m]
-LIFT_V, LIFT_A = 0.1, 0.2             # [m/s, m/s^2]
-TURNED = 40              # turn in the hand seen by the wrist that counts as lost [deg]
-HANGS = 0.7              # the hand has to carry at least this share after a tip
+LOW = 0.02  # cloud points below this height can be the edge the object turns about [m]
+LIFT_V, LIFT_A = 0.1, 0.2  # [m/s, m/s^2]
+TURNED = 40  # turn in the hand seen by the wrist that counts as lost [deg]
+HANGS = 0.7  # the hand has to carry at least this share after a tip
 
 # between two grasps and on the way to the bin
-T_LET_GO, T_BACK_OFF = 0.3, 0.6       # [s]
-CARRY_SPEED = 1.5        # times B0's carry
-V_MAX = np.array([2.175] * 4 + [2.61] * 3)           # joint speed limits of the arm [rad/s]
-JOINT_V = 1.5            # fastest joint on the way to the next grasp [rad/s]
+T_LET_GO, T_BACK_OFF = 0.3, 0.6  # [s]
+CARRY_SPEED = 1.5  # times B0's carry
+V_MAX = np.array([2.175] * 4 + [2.61] * 3)  # joint speed limits of the arm [rad/s]
+JOINT_V = 1.5  # fastest joint on the way to the next grasp [rad/s]
 # best grasp below this: our own sampled grasps are added. 0 (never) is the version on the page: at 0.3 the main
 # objects gained nothing and the new ones lost 11 of 210 (OBS-001, Dec 5)
 P_LOW = float(os.environ.get("P_LOW", 0.0))
-MODELS = {}              # object -> ranking fit without that object, filled before the workers start
+MODELS = {}  # object -> ranking fit without that object, filled before the workers start
 
 
 def ik_step(arm, m, mj, dk, q0, p, R, n=4):
@@ -130,7 +130,7 @@ class Lift(M3.Trial):
         touch = self.is_obj[g1] ^ self.is_obj[g2]
         self.log["pads"] = int(self.is_pad[np.where(self.is_obj[g1], g2, g1)[touch]].sum())
         self.q, self.v = gr["q_g"].copy(), np.zeros(7)
-        self.F, self.M = 0.0, np.zeros(3)     # filtered vertical force and moment of the hand on the object
+        self.F, self.M = 0.0, np.zeros(3)  # filtered vertical force and moment of the hand on the object
         self.path = []
 
     def go(self, p, R):
@@ -181,7 +181,7 @@ class Lift(M3.Trial):
             hold.append(self.read)
         hold = np.array(hold[len(hold) // 3:])
         r = np.r_[np.array(reads[len(reads) // 2:])[::4], hold[::4]]
-        t = np.r_[np.ones(len(r) - len(hold[::4])), np.full(len(hold[::4]), 2.0)]     # moving, then still
+        t = np.r_[np.ones(len(r) - len(hold[::4])), np.full(len(hold[::4]), 2.0)]  # moving, then still
         bel = feel.belief(t, r[:, :3], r[:, 3:6], r[:, 6:], obj[::max(1, len(obj) // 4000)], W)
         self.com = feel.mean(*bel) if bel is not None else prior[:2]
         x, R = self.arm.tcp_pose(self.d)
@@ -197,13 +197,13 @@ class Lift(M3.Trial):
     def tip(self, gr, obj):
         """Turn hand and object together about the heavy end, then lift them off. Returns the TCP pose."""
         self.phase("tip up")
-        self.down = len(self.path)            # from here the way back starts
+        self.down = len(self.path)  # from here the way back starts
         p0, R0 = gr["p_g"] + self.z * UP, gr["R_g"]
         r = np.r_[self.com - p0[:2], 0.0]
         u = r / max(np.linalg.norm(r), 1e-6)
         edge = self.pivot(obj, p0, u, r)
         axis = np.cross(UP, u)
-        turn = lambda a: Rot.from_rotvec(axis * a).as_matrix()      # noqa: E731
+        turn = lambda a: Rot.from_rotvec(axis * a).as_matrix()
         th, give, rate, hangs = 0.0, 0.0, 0.0, 0
         while th < TIP_MAX and hangs < 5:
             rate = min(TIP_V * min(1, np.sqrt(max(TIP_MAX - th, 0) / 0.1) + 0.05), rate + TIP_A * DT)
@@ -286,7 +286,7 @@ class Lift(M3.Trial):
         """Way to the bin for the hand pose after the lift: straight lines if the arm can, else through joint space.
         Returns (segments, hand rotation over the bin) or None."""
         yaws = sorted(range(-165, 181, 15), key=lambda y: (y % 45 != 0, abs(y), y < 0))
-        turned = lambda y: Rot.from_euler("z", y, degrees=True).as_matrix() @ R                  # noqa: E731
+        turned = lambda y: Rot.from_euler("z", y, degrees=True).as_matrix() @ R
         for y in yaws:
             segs = B.carry_path(self.arm, self.dk, p, R, turned(y), self.q)
             if segs:
@@ -376,7 +376,7 @@ class Chooser:
     def __init__(self, T, scene, grasps, first, model):
         self.T, self.scene, self.grasps, self.first, self.model = T, scene, grasps, first, model
         self.cands, self.obj = RP.pool(scene, grasps, kind="as_detected" if first == "b0" else "refined")
-        self.full = first == "b0"             # our own sampled grasps can't be added (anymore)
+        self.full = first == "b0"  # our own sampled grasps can't be added (anymore)
         self.beliefs, self.tried = [], []
 
     def score(self, cs):

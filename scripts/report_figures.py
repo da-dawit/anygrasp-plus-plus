@@ -203,9 +203,9 @@ def contact(rng):
 
 
 LIFT = f"{F}/lift_share.csv"
-LIFT_H = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0)    # commanded height in the test lift [cm]
-W = 0.45 * 9.81                                          # weight of every main object [N]
-CUTS = ((1.0, 60), (2.0, 96))                            # run_lift.py: at this height [cm] at least this share [%]
+LIFT_H = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0)  # commanded height in the test lift [cm]
+W = 0.45 * 9.81  # weight of every main object [N]
+CUTS = ((1.0, 60), (2.0, 96))  # run_lift.py: at this height [cm] at least this share [%]
 LIFT_GROUPS = (("Worked", "#009E73", "success"),
                ("Turned in the carry", "#E69F00", "turned in hand"),
                ("Not lifted", "#882255", "not lifted"))

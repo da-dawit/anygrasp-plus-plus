@@ -12,11 +12,11 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from analyze_b0 import fit_d50  # noqa: E402
+from analyze_b0 import fit_d50
 
-import matplotlib  # noqa: E402
+import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 plt.rcParams.update({"font.size": 10, "savefig.dpi": 200, "savefig.bbox": "tight", "axes.spines.top": False,
                      "axes.spines.right": False})
@@ -178,7 +178,7 @@ def main():
     shift_curve(explorer, a.out, m3["dev"])
     physics(a.out)
     failure(a.out)
-    for f in ("fig_policies.png", "fig_policies_fresh.png"):     # replaced by fig_methods.png
+    for f in ("fig_policies.png", "fig_policies_fresh.png"):  # replaced by fig_methods.png
         if os.path.exists(os.path.join(a.out, f)):
             os.remove(os.path.join(a.out, f))
     print("figures written to", a.out)

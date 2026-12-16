@@ -27,31 +27,31 @@ from scipy.spatial.transform import Rotation as Rot
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_b0 as B  # noqa: E402
-from m2_learn import design, fit_logistic  # noqa: E402
-from anygrasp_pp import m2 as M2  # noqa: E402
-from anygrasp_pp import physics as P  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
-from anygrasp_pp.rig_trial import a_peak  # noqa: E402
+import run_b0 as B
+from m2_learn import design, fit_logistic
+from anygrasp_pp import m2 as M2
+from anygrasp_pp import physics as P
+from anygrasp_pp import robot as RB
+from anygrasp_pp import scene as S
+from anygrasp_pp.rig_trial import a_peak
 
-N_TRIES = 2              # one regrasp, as in the proposal
-K_CANDS = 10             # reachable grasps considered per image
-TEST_H, TEST_T = 0.02, 1.0                    # test lift height [m], time [s]
+N_TRIES = 2  # one regrasp, as in the proposal
+K_CANDS = 10  # reachable grasps considered per image
+TEST_H, TEST_T = 0.02, 1.0  # test lift height [m], time [s]
 TEST_HOLD = float(os.environ.get("M3_TEST_HOLD", "2.0"))
-SETTLE_SKIP = 0.3        # start of the hold not used for the reading [s]
+SETTLE_SKIP = 0.3  # start of the hold not used for the reading [s]
 if not np.isfinite(TEST_HOLD) or TEST_HOLD <= SETTLE_SKIP:
     raise ValueError("M3_TEST_HOLD must be finite and greater than the 0.3 s settling skip")
-DRIFT_MM = 3.0           # lever-arm drift over the hold that counts as turning [mm]
-LIFTED_FRAC = 0.8        # hand must carry at least this much of the weight (less: one end is still on the table,
+DRIFT_MM = 3.0  # lever-arm drift over the hold that counts as turning [mm]
+LIFTED_FRAC = 0.8  # hand must carry at least this much of the weight (less: one end is still on the table,
                          # so it already turned)
-TAU = float(os.environ.get("M3_TAU", 0.0))   # also regrasp if the known-CoM model gives less than this (0 = off)
-DUP_DIST, DUP_DEG = 0.015, 30.0     # a regrasp this close to a tried grasp (center, closing axis) is the same grasp
+TAU = float(os.environ.get("M3_TAU", 0.0))  # also regrasp if the known-CoM model gives less than this (0 = off)
+DUP_DIST, DUP_DEG = 0.015, 30.0  # a regrasp this close to a tried grasp (center, closing axis) is the same grasp
 T_DOWN, T_OPEN, T_BACK, T_PARK, T_REST = 1.0, 0.5, 0.8, 2.5, 1.0
 DETQ = os.environ.get("DETQ", "/root/detq")
 DETECTOR = os.environ.get("DETECTOR", "service")
 NOISE_GROUP = os.environ.get("M3_NOISE_GROUP") or None
-FRAME_HOOK = None        # set by scripts/render_plain.py to film a trial; it only reads the state
+FRAME_HOOK = None  # set by scripts/render_plain.py to film a trial; it only reads the state
 _MODELS = {}
 
 
@@ -103,7 +103,7 @@ class Trial:
         self.phase_durations = {}
         self._phase_name = None
         self._phase_started = self.d.time
-        self.hover = 0.0             # pause above the grasp for a torque reading without load [s]
+        self.hover = 0.0  # pause above the grasp for a torque reading without load [s]
 
     # step/rel/track as in run_b0.run_one
     def step(self, q, qd, grip, qdd=None):
@@ -160,7 +160,7 @@ class Trial:
             if not self.is_hand[other]:
                 continue
             self.mj.mj_contactForce(self.m, d, i, self.f6)
-            fw = c.frame.reshape(3, 3).T @ self.f6[:3]          # force on geom2, world frame
+            fw = c.frame.reshape(3, 3).T @ self.f6[:3]  # force on geom2, world frame
             f = fw if self.is_obj[c.geom2] else -fw
             F += f
             T += np.cross(c.pos - p, f)
@@ -285,7 +285,7 @@ class Trial:
                 p, R = arm.tcp_pose(d)
                 F, T = self.hand_wrench(p)
                 if F[2] > 1e-3:
-                    dx, dy = -T[1] / F[2], T[0] / F[2]            # (c - p) x (0, 0, -W) = -T, horizontally
+                    dx, dy = -T[1] / F[2], T[0] / F[2]  # (c - p) x (0, 0, -W) = -T, horizontally
                     lev = float(np.array([dx, dy, 0.0]) @ P.hinge_vector(R[:, 1])[0])
                     reads.append((F[2], p[0] + dx, p[1] + dy, lev))
         reads = np.array(reads) if reads else np.zeros((0, 4))
@@ -330,7 +330,7 @@ class Trial:
         d, arm, gr, log = self.d, self.arm, res["gr"], res["log"]
         grip = RB.grip_ctrl_closing(res["w_open"], 1e9)
         self.phase("lift and hold")
-        t_lift = B.LIFT_T * np.sqrt((B.LIFT_H - TEST_H) / B.LIFT_H)       # same peak acceleration as B0's lift
+        t_lift = B.LIFT_T * np.sqrt((B.LIFT_H - TEST_H) / B.LIFT_H)  # same peak acceleration as B0's lift
         lift = B.line_qs(arm, self.dk, gr["p_g"] + [0, 0, TEST_H], gr["p_g"] + [0, 0, B.LIFT_H], gr["R_g"], res["q_top"])
         t0 = d.time
         while d.time - t0 < t_lift + B.HOLD_T:
@@ -493,7 +493,7 @@ def main():
     trs = B.trials(a.final_set, range(lo, hi))
     if a.only:
         trs = [t for t in trs if t["tag"] in a.only.split(",")]
-    loo = a.hold_out or os.path.abspath(a.run) == os.path.abspath(a.dev)     # development scenes: leave the object out
+    loo = a.hold_out or os.path.abspath(a.run) == os.path.abspath(a.dev)  # development scenes: leave the object out
     parts = os.path.join(a.out, f"{a.policy}_parts.jsonl")
     done = {}
     if os.path.exists(parts):

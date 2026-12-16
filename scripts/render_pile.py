@@ -15,13 +15,13 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import render_lift as RV  # noqa: E402
-import run_m3 as M3  # noqa: E402
-import run_pile as P  # noqa: E402
+import render_lift as RV
+import run_m3 as M3
+import run_pile as P
 
 RV.LABEL.setdefault("agpp_pile", "AnyGrasp++")
 RV.LABEL.setdefault("agpp_sort", "AnyGrasp++")
-WIDE = dict(lookat=(0.25, 0.0, 0.08), distance=2.05, azimuth=150.0, elevation=-36.0)   # tote and all three boxes
+WIDE = dict(lookat=(0.25, 0.0, 0.08), distance=2.05, azimuth=150.0, elevation=-36.0)  # tote and all three boxes
 
 
 class Film(RV.Film):
@@ -34,7 +34,7 @@ class Film(RV.Film):
 
     def write(self, img, end=None):
         if end is not None and end == getattr(self, "good_text", None):
-            end_was, RV.END["success"] = RV.END["success"], end          # green end card
+            end_was, RV.END["success"] = RV.END["success"], end  # green end card
             RV.Film.write(self, img, end)
             RV.END["success"] = end_was
         else:
@@ -76,7 +76,7 @@ def main():
     if a.tables:
         parts = [np.load(os.path.join(a.tables, f"tab_{r.replace('results/', '').replace('/', '_')}.npz"))
                  for r in a.dev.split(",")]
-        P.TAB = {k: np.concatenate([q[k] for q in parts]) for k in ("X", "C", "y", "name")}   # clear() fits each pile's ranking
+        P.TAB = {k: np.concatenate([q[k] for q in parts]) for k in ("X", "C", "y", "name")}  # clear() fits each pile's ranking
     if a.pile_model:
         import pickle
         P.PILE_MODEL = pickle.load(open(a.pile_model, "rb"))

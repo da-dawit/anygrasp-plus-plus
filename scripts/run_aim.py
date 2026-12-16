@@ -21,14 +21,14 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_b0 as B  # noqa: E402
-from m2_learn import design, fit_logistic  # noqa: E402
-from anygrasp_pp import aim as A  # noqa: E402
-from anygrasp_pp import m2 as M2  # noqa: E402
-from anygrasp_pp import physics as P  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
-from anygrasp_pp.rig_trial import a_peak  # noqa: E402
+import run_b0 as B
+from m2_learn import design, fit_logistic
+from anygrasp_pp import aim as A
+from anygrasp_pp import m2 as M2
+from anygrasp_pp import physics as P
+from anygrasp_pp import robot as RB
+from anygrasp_pp import scene as S
+from anygrasp_pp.rig_trial import a_peak
 
 CUR, LAST, _M2 = {}, {}, {}
 

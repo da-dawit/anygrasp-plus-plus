@@ -6,11 +6,11 @@ hold in a pile (scripts/run_pile_pool.py, scripts/rank_pile.py) and to rank them
 import numpy as np
 from scipy.spatial import cKDTree
 
-CELL = 0.01              # footprint grid [m]
-NEAR_XY = 0.06           # points within this of the grasp in x and y are looked at [m]
-PAD_W, PAD_L = 0.011, 0.015          # half width and half length of the space between the pads [m]
-FINGER_T, FINGER_L = 0.012, 0.045    # finger thickness, and how far it reaches from the pad center to the palm [m]
-OVER = 0.01              # another object lies on this one where its points are this much higher in a cell [m]
+CELL = 0.01  # footprint grid [m]
+NEAR_XY = 0.06  # points within this of the grasp in x and y are looked at [m]
+PAD_W, PAD_L = 0.011, 0.015  # half width and half length of the space between the pads [m]
+FINGER_T, FINGER_L = 0.012, 0.045  # finger thickness, and how far it reaches from the pad center to the palm [m]
+OVER = 0.01  # another object lies on this one where its points are this much higher in a cell [m]
 
 NAMES = ("top_gap", "between_mine", "between_other", "finger_mine", "finger_other", "over_grasp", "load",
          "obj_top", "obj_pts", "wall", "n_objects")
@@ -48,7 +48,7 @@ class Cloud:
             order = np.lexsort((p[:, 2], kp))
             kp, zp = kp[order], p[order, 2]
             last = np.r_[kp[1:] != kp[:-1], True]
-            cells, top = kp[last], zp[last]                  # object k's highest point per cell
+            cells, top = kp[last], zp[last]  # object k's highest point per cell
             i = np.searchsorted(cells, kq)
             hit = (i < len(cells)) & (cells[np.minimum(i, len(cells) - 1)] == kq)
             over = hit & (q[:, 2] > top[np.minimum(i, len(cells) - 1)] + OVER)
@@ -61,7 +61,7 @@ class Cloud:
         near = np.asarray(self.tree.query_ball_point(p_g[:2], NEAR_XY), int)
         pts, lab = self.pts[near], self.lab[near]
         mine = lab == k
-        h = (pts - p_g) @ R_g                                   # hand frame: x across the pads, y closing, z approach
+        h = (pts - p_g) @ R_g  # hand frame: x across the pads, y closing, z approach
         side = np.abs(h[:, 0]) < PAD_W
         between = side & (np.abs(h[:, 1]) < width / 2) & (np.abs(h[:, 2]) < PAD_L)
         finger = side & (np.abs(np.abs(h[:, 1]) - width / 2 - FINGER_T / 2) < FINGER_T / 2) \

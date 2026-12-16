@@ -17,13 +17,13 @@ import trimesh
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-MAX_ACROSS = 0.08 / 1.2       # reported width ~1.2 x thickness, has to be <= 8 cm
-MIN_HEIGHT = 0.015            # fingers close above the table (17 mm pads)
-LEN_RANGE = (0.18, 0.45)      # 8 cm shift at 1 kg needs ~9-10 cm centroid to core; 45 cm stays in view and reach
-MIN_GRASP_LEN_1 = 0.04        # stage 1 (surface, loose)
-MIN_GRASP_LEN = 0.05          # stage 2 (solid)
+MAX_ACROSS = 0.08 / 1.2  # reported width ~1.2 x thickness, has to be <= 8 cm
+MIN_HEIGHT = 0.015  # fingers close above the table (17 mm pads)
+LEN_RANGE = (0.18, 0.45)  # 8 cm shift at 1 kg needs ~9-10 cm centroid to core; 45 cm stays in view and reach
+MIN_GRASP_LEN_1 = 0.04  # stage 1 (surface, loose)
+MIN_GRASP_LEN = 0.05  # stage 2 (solid)
 SLICE = 0.01
-FOOTWEAR = re.compile(        # shoes are deformable
+FOOTWEAR = re.compile(  # shoes are deformable
     r"shoe|boot|flat|sneaker|trainer|reebok|asics|tieks|tory_burch|ugg|timberland|teva|sperry|chukka|bahama|"
     r"angelfish|bluefish|hikerfish|_moc_|court|zig|dmx|d_rose|crazy|samoa|fyw_|adizero|enfr|top_ten|trx|"
     r"real_deal|miracle|trochilus|amberlight|climacool|pheehan|tzx|colton|martin_wedge|rayna|kamikaze|pump_omni|"
@@ -36,7 +36,7 @@ def surface_frame(mesh, n=20000, seed=0):
     pts = trimesh.sample.sample_surface(mesh, n, seed=seed)[0]
     c = pts.mean(0)
     _, _, vt = np.linalg.svd(pts - c, full_matrices=False)
-    return (pts - c) @ vt.T                      # columns: long, middle, short axis
+    return (pts - c) @ vt.T  # columns: long, middle, short axis
 
 
 def slices(local):

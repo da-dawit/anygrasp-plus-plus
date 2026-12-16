@@ -14,7 +14,7 @@ from scipy.spatial.transform import Rotation as Rot
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from anygrasp_pp.contact_rig import FRANKA, PAD_Z  # noqa: E402
+from anygrasp_pp.contact_rig import FRANKA, PAD_Z
 
 G, M_OBJ = 9.81, 0.6
 HOME = np.array([0, 0, 0, -1.57079, 0, 1.57079, -0.7853])

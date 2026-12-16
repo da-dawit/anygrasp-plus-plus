@@ -7,7 +7,7 @@ measured just before the fingers close, when there is no load, and subtracted (t
 import mujoco
 import numpy as np
 
-MASS_ERR = 0.05          # relative error of the link masses in the arm model
+MASS_ERR = 0.05  # relative error of the link masses in the arm model
 
 
 def arm_model(m, seed, err=MASS_ERR):

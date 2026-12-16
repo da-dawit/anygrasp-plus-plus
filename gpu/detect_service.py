@@ -22,9 +22,9 @@ import zlib
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from detect_grasps import Detector  # noqa: E402
+from detect_grasps import Detector
 
-MAX_CUDA_ERRORS = 3      # an image that caused this many CUDA errors gets no grasps (and the error), as a bad file does
+MAX_CUDA_ERRORS = 3  # an image that caused this many CUDA errors gets no grasps (and the error), as a bad file does
 
 
 def main():
@@ -48,7 +48,7 @@ def main():
             mine = os.path.join(work, f"{os.getpid()}__{f}")
             try:
                 os.rename(os.path.join(inq, f), mine)
-            except OSError:          # another copy took it
+            except OSError:  # another copy took it
                 continue
             n = f[:-4]
             t0, c0 = time.perf_counter(), time.process_time()
@@ -65,7 +65,7 @@ def main():
                 else:
                     grasps, collision, order, t_net = det.run(pts, scene_pts, seed)
                 err = ""
-            except Exception as e:   # a bad file must not stop the service: the trial gets no grasps and goes on
+            except Exception as e:  # a bad file must not stop the service: the trial gets no grasps and goes on
                 traceback.print_exc()
                 if "CUDA" in repr(e):
                     tries = os.path.join(a.queue, "cuda_errors", n)

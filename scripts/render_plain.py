@@ -15,9 +15,9 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_b0 as B  # noqa: E402
-import run_m3 as M3  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
+import run_b0 as B
+import run_m3 as M3
+from anygrasp_pp import scene as S
 
 FPS, W, H = 30, 960, 720
 CAM = dict(lookat=(0.50, 0.24, 0.20), distance=1.45, azimuth=150.0, elevation=-17.0)
@@ -34,7 +34,7 @@ def _plain_scene_xml(*args, **kw):
                                   'rgb2="0.86 0.87 0.89" width="256" height="1536"/>', 1)
 
 
-S.scene_xml = _plain_scene_xml        # visual only: textures don't enter the physics or the depth image
+S.scene_xml = _plain_scene_xml  # visual only: textures don't enter the physics or the depth image
 
 
 def ffmpeg():

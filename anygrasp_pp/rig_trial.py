@@ -5,11 +5,11 @@ from scipy.spatial.transform import Rotation as Rot
 
 from .contact_rig import build_xml, grip_target, OPEN
 
-T_SETTLE, T_CLOSE, T_SQUEEZE = 0.3, 0.5, 0.5     # [s]
-T_GRAVITY = 0.5                                   # mid-air grasps: gravity ramps in over this time [s]
-LIFT_H, LIFT_T, HOLD_T = 0.10, 1.2, 1.5           # [m], [s], [s]
-TWIST_DEG = 10.0                                  # tilt in the hand that counts as twisted out
-MONITOR_EVERY = 5                                 # contact monitoring stride [steps]
+T_SETTLE, T_CLOSE, T_SQUEEZE = 0.3, 0.5, 0.5  # [s]
+T_GRAVITY = 0.5  # mid-air grasps: gravity ramps in over this time [s]
+LIFT_H, LIFT_T, HOLD_T = 0.10, 1.2, 1.5  # [m], [s], [s]
+TWIST_DEG = 10.0  # tilt in the hand that counts as twisted out
+MONITOR_EVERY = 5  # contact monitoring stride [steps]
 
 
 def min_jerk(tau):
@@ -73,7 +73,7 @@ def run_trial(shift, lift_h=LIFT_H, lift_t=LIFT_T, hold_t=HOLD_T, twist_deg=TWIS
         d.qpos[m.joint(j).qposadr[0]] = OPEN
     i_lift, i_grip = m.actuator("lift").id, m.actuator("grip").id
     g_world = m.opt.gravity.copy()
-    t_load = T_SETTLE + T_CLOSE + T_SQUEEZE                  # weight starts acting on the grasp
+    t_load = T_SETTLE + T_CLOSE + T_SQUEEZE  # weight starts acting on the grasp
     t_lift = t_load + (T_GRAVITY if midair else 0.0)
     t_end = t_lift + lift_t + hold_t
     if midair:

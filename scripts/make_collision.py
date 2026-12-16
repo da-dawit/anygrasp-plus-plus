@@ -14,7 +14,7 @@ from multiprocessing import Pool
 PARAMS = dict(threshold=0.04, max_convex_hull=-1, preprocess_mode="auto", preprocess_resolution=50,
               resolution=2000, mcts_nodes=20, mcts_iterations=150, mcts_max_depth=3, pca=False, merge=True,
               seed=0)
-MIN_VOLUME = 1e-9   # m^3, MuJoCo rejects degenerate pieces
+MIN_VOLUME = 1e-9  # m^3, MuJoCo rejects degenerate pieces
 
 
 def run_one(model_dir):

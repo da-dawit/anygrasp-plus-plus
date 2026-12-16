@@ -16,11 +16,11 @@ from .contact_rig import CONTACT, object_mu3
 from .physics import MU, A_PAD
 
 TABLE_Z = 0.0
-PICK = np.array([0.50, 0.0, TABLE_Z])     # center of the pick area [m]
-CAM_W, CAM_H = 1280, 720                  # RealSense D435 depth stream used by GraspNet-1Billion
-CAM_FY = 927.37                           # GraspNet-1Billion RealSense intrinsics, fy [px]
+PICK = np.array([0.50, 0.0, TABLE_Z])  # center of the pick area [m]
+CAM_W, CAM_H = 1280, 720  # RealSense D435 depth stream used by GraspNet-1Billion
+CAM_FY = 927.37  # GraspNet-1Billion RealSense intrinsics, fy [px]
 CAM_FOVY = float(np.degrees(2 * np.arctan(CAM_H / 2 / CAM_FY)))
-CAM_DIST = 0.65                           # camera to pick-area center [m]
+CAM_DIST = 0.65  # camera to pick-area center [m]
 
 
 def camera_position(tilt_deg, dist=CAM_DIST, pick=PICK):
@@ -29,8 +29,8 @@ def camera_position(tilt_deg, dist=CAM_DIST, pick=PICK):
     return pick + dist * np.array([np.sin(t), 0.0, np.cos(t)])
 
 
-CAM_POS = camera_position(np.degrees(np.arctan2(0.25, 0.60)))   # 22.6 deg off vertical: (0.25, 0, 0.60) from PICK
-CROP = 0.30                               # half side of the square workspace crop around PICK [m]
+CAM_POS = camera_position(np.degrees(np.arctan2(0.25, 0.60)))  # 22.6 deg off vertical: (0.25, 0, 0.60) from PICK
+CROP = 0.30  # half side of the square workspace crop around PICK [m]
 
 
 def look_at(pos, target, up=(0.0, 0.0, 1.0)):
@@ -38,10 +38,10 @@ def look_at(pos, target, up=(0.0, 0.0, 1.0)):
     f = np.asarray(target, float) - pos
     f /= np.linalg.norm(f)
     x = np.cross(f, up)
-    if np.linalg.norm(x) < 1e-9:          # looking straight down: let the image's up point toward the robot (-x)
+    if np.linalg.norm(x) < 1e-9:  # looking straight down: let the image's up point toward the robot (-x)
         x = np.cross(f, (-1.0, 0.0, 0.0))
     x /= np.linalg.norm(x)
-    y = np.cross(-f, x)                   # y_cam = z_cam x x_cam with z_cam = -f
+    y = np.cross(-f, x)  # y_cam = z_cam x x_cam with z_cam = -f
     return x, y
 
 
@@ -67,11 +67,11 @@ def backproject(depth, K, max_depth=2.0):
     return np.stack([(u[ok] - K[0, 2]) * z / K[0, 0], (v[ok] - K[1, 2]) * z / K[1, 1], z], 1)
 
 
-STEREO_BASELINE = 0.050   # m, D435 left-right imager baseline
-SUBPIXEL_RMS = 0.08       # px, Intel's typical D435 disparity (subpixel) RMS
-DEPTH_UNIT = 0.001        # m, z16 depth units (GraspNet-1Billion factor_depth = 1000)
-EDGE_JUMP = 0.015         # m, depth jump inside a 3x3 window that marks an edge pixel
-EDGE_DROP = 0.5           # probability an edge pixel is invalid
+STEREO_BASELINE = 0.050  # m, D435 left-right imager baseline
+SUBPIXEL_RMS = 0.08  # px, Intel's typical D435 disparity (subpixel) RMS
+DEPTH_UNIT = 0.001  # m, z16 depth units (GraspNet-1Billion factor_depth = 1000)
+EDGE_JUMP = 0.015  # m, depth jump inside a 3x3 window that marks an edge pixel
+EDGE_DROP = 0.5  # probability an edge pixel is invalid
 
 
 def stereo_shadow(depth_left, depth_right, K, baseline=STEREO_BASELINE, tol=0.003):
@@ -172,7 +172,7 @@ def object_xml(tag, model_dir, ob, shift, pos, R, collision="vhacd", mu=MU, pads
     return "\n".join(assets), body
 
 
-BIN_CENTER = PICK + np.array([0.0, 0.52, 0.0])   # outside the camera crop; a 40 cm object fits inside
+BIN_CENTER = PICK + np.array([0.0, 0.52, 0.0])  # outside the camera crop; a 40 cm object fits inside
 BIN_INNER, BIN_WALL_H, BIN_WALL_T = 0.40, 0.10, 0.01
 
 
@@ -190,7 +190,7 @@ def bin_geoms(bins=None):
     return "\n".join(out)
 
 
-BIN_REST_Z = 0.25        # an object resting in the bin has its CoM below this (rim 0.10 m; a 29 cm figure standing: 0.16)
+BIN_REST_Z = 0.25  # an object resting in the bin has its CoM below this (rim 0.10 m; a 29 cm figure standing: 0.16)
 
 
 def in_bin(p, free_of_hand=True):
@@ -212,7 +212,7 @@ def which_box(p, bins):
 def scene_xml(object_snippets, timestep=0.002, impratio=10, contact=CONTACT, cam_pos=CAM_POS, cam_target=PICK,
               robot=None, with_bin=False, bins=None):
     x, y = look_at(cam_pos, cam_target)
-    cr = np.asarray(cam_pos) + STEREO_BASELINE * x          # the D435's right imager
+    cr = np.asarray(cam_pos) + STEREO_BASELINE * x  # the D435's right imager
     assets = "\n".join(a for a, _ in object_snippets)
     bodies = "\n".join(b for _, b in object_snippets)
     return f"""
@@ -254,7 +254,7 @@ def _support_margin(hull_pts_world, com_world, tol=1e-3):
         hull = ConvexHull(low)
     except Exception:
         return -np.inf
-    a, b = hull.equations[:, :2], hull.equations[:, 2]      # a.x + b <= 0 inside, |a| = 1
+    a, b = hull.equations[:, :2], hull.equations[:, 2]  # a.x + b <= 0 inside, |a| = 1
     return float(-(a @ com_world[:2] + b).max())
 
 

@@ -19,27 +19,27 @@ import traceback
 import zlib
 
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
-    os.environ.setdefault(v, "1")        # one thread per worker, the workers already fill the cores
+    os.environ.setdefault(v, "1")  # one thread per worker, the workers already fill the cores
 
-import numpy as np  # noqa: E402
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_b0 as B  # noqa: E402
-import run_m3 as M3  # noqa: E402
-from anygrasp_pp import aim as A  # noqa: E402
-from anygrasp_pp import farm  # noqa: E402
-from anygrasp_pp import m2 as M2  # noqa: E402
-from anygrasp_pp import physics as P  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
-from anygrasp_pp.rig_trial import a_peak  # noqa: E402
+import run_b0 as B
+import run_m3 as M3
+from anygrasp_pp import aim as A
+from anygrasp_pp import farm
+from anygrasp_pp import m2 as M2
+from anygrasp_pp import physics as P
+from anygrasp_pp import robot as RB
+from anygrasp_pp import scene as S
+from anygrasp_pp.rig_trial import a_peak
 
-N_PARENTS = 200          # detector grasps checked per image
-NEAR_DIST, NEAR_DEG = 0.02, 30        # a detector grasp this close counts as similar to a sampled one [m, deg]
-EVERY = 25               # log every 25 steps (20 Hz)
-HOVER = 0.5              # pause at the hover pose, the arm has to stand still for the torque reading [s]
-TARE_STEPS = 50          # joint torques averaged over the last 0.1 s of the pause
+N_PARENTS = 200  # detector grasps checked per image
+NEAR_DIST, NEAR_DEG = 0.02, 30  # a detector grasp this close counts as similar to a sampled one [m, deg]
+EVERY = 25  # log every 25 steps (20 Hz)
+HOVER = 0.5  # pause at the hover pose, the arm has to stand still for the torque reading [s]
+TARE_STEPS = 50  # joint torques averaged over the last 0.1 s of the pause
 
 
 def plan(arm, dk, c):
@@ -144,7 +144,7 @@ class Recorder:
         T = self.T
         if T is None:
             return
-        if self.phase == "tare":             # standing still at the hover pose, nothing touched yet
+        if self.phase == "tare":  # standing still at the hover pose, nothing touched yet
             self.tare.append(np.concatenate([d.qpos[T.arm.qadr], d.ctrl[T.arm.act]]))
             del self.tare[:-TARE_STEPS]
         elif self.phase == "test lift":
@@ -201,7 +201,7 @@ def run_scene(args):
         scene = dict(np.load(os.path.join(data, "scenes", tr["tag"] + ".npz")))
         grasps = np.load(os.path.join(data, "cache", "gsnet", tr["tag"] + ".npz"))["grasps"]
         cands, _ = pool(scene, grasps, kind=kind)
-        if most and len(cands) > most:       # half from the third closest to the visible center, half from all
+        if most and len(cands) > most:  # half from the third closest to the visible center, half from all
             rng = np.random.default_rng(zlib.crc32(("subset|" + tr["tag"]).encode()))
             order = np.argsort([c["f"]["d_vis"] for c in cands])
             near = rng.choice(order[:max(most, len(order) // 3)], most // 2, replace=False)

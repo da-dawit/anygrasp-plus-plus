@@ -16,12 +16,12 @@ from collections import defaultdict
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from anygrasp_pp import clutter as C  # noqa: E402
+from anygrasp_pp import clutter as C
 
 TREES = dict(n_estimators=400, min_samples_leaf=3, max_features=0.5, n_jobs=1, random_state=0)
 
 
-GO_SHARE = 0.6           # agpp_sort until Dec 7: a stopped lift went on from this share of the weight
+GO_SHARE = 0.6  # agpp_sort until Dec 7: a stopped lift went on from this share of the weight
 
 
 def load(paths, go=None, share=GO_SHARE):
@@ -47,7 +47,7 @@ def picks(rows, s):
     for i, r in enumerate(rows):
         by_pile[r["tag"]].append(i)
         by_obj[(r["tag"], r["obj"])].append(i)
-    top = lambda g: np.mean([rows[max(ix, key=lambda i: s[i])]["held"] for ix in g.values()])   # noqa: E731
+    top = lambda g: np.mean([rows[max(ix, key=lambda i: s[i])]["held"] for ix in g.values()])
     return top(by_pile), top(by_obj)
 
 

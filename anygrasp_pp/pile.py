@@ -12,22 +12,22 @@ from . import robot as RB
 from . import scene as S
 
 N_OBJ = 6
-DROP_R = 0.06            # drop points within this radius of the pick center [m]
-DRAG = 1.0               # drag on a falling object [N s/m], removed once it has landed
+DROP_R = 0.06  # drop points within this radius of the pick center [m]
+DRAG = 1.0  # drag on a falling object [N s/m], removed once it has landed
 T_DROP, T_REST = 0.8, 1.5
-STILL = 0.02, 0.2         # a pile is used only if every object is this still at the end [m/s, rad/s]
-CENTER = S.PICK[:2] + [-0.04, 0.0]        # middle of what the camera sees on the table [m]
-KEEP_X, KEEP_Y = (-0.27, 0.18), 0.26      # every object's CoM has to end this close to the pick center [m]
+STILL = 0.02, 0.2  # a pile is used only if every object is this still at the end [m/s, rad/s]
+CENTER = S.PICK[:2] + [-0.04, 0.0]  # middle of what the camera sees on the table [m]
+KEEP_X, KEEP_Y = (-0.27, 0.18), 0.26  # every object's CoM has to end this close to the pick center [m]
 # The CoM rule alone let a long object end against the bin, whose wall is 31 cm from the pick center: in 7 of the 25
 # piles of Dec 5 an object got into or out of the bin without the hand. Piles now keep every point of every object
 # at least this far from the bin's outside [m]; the Dec 5 piles were made without it (run_pile.py --bin-gap 0).
 BIN_GAP = 0.10
-GROW = 6                # robot outline in the depth image grown by this [px]
+GROW = 6  # robot outline in the depth image grown by this [px]
 
 # Sorting piles: 12 objects made smaller so they fit in the arm's reach, three boxes, each object dropped over the
 # middle of its box. Which box an object goes in is a fixed list: the robot knows what it is holding (the segmented
 # object), as it would know the items of an order; no vision decides the box.
-SCALE = 0.65             # at this size 17 of the 31 objects still hide the largest shift (scaled with them) at 0.45 kg
+SCALE = 0.65  # at this size 17 of the 31 objects still hide the largest shift (scaled with them) at 0.45 kg
 N_SORT = 12
 BOXES = [dict(name="toys", center=(0.32, 0.62), inner=0.34, wall=0.12, rgba="0.80 0.35 0.30 1"),
          dict(name="kitchen", center=(-0.08, 0.62), inner=0.34, wall=0.12, rgba="0.30 0.60 0.35 1"),
@@ -39,11 +39,11 @@ BOX_OF = {"Elephant": "toys", "Shark": "toys", "Racoon": "toys", "072-a_toy_airp
 # The pile lies in a low tote under the camera, as in a bin-picking cell: 12 objects spread over more table than the
 # arm reaches between the boxes, and the walls keep them together and at least 18 cm from every box.
 TOTE = dict(name="tote", center=(0.50, 0.0), inner=0.50, wall=0.08, rgba="0.55 0.55 0.55 1")
-EDGE = 0.27              # every point of every object within this of the tote's middle in x and y [m] (inside it,
+EDGE = 0.27  # every point of every object within this of the tote's middle in x and y [m] (inside it,
                          # or leaning on a wall's top)
-LEVELS = {"easy": dict(pose="rest", spread=0.15, apart=0.10),      # flat on its most stable side, apart where there is room
+LEVELS = {"easy": dict(pose="rest", spread=0.15, apart=0.10),  # flat on its most stable side, apart where there is room
           "medium": dict(pose="any_rest", spread=0.12, apart=0.0),  # on any side it can rest on, overlapping
-          "hard": dict(pose="random", spread=0.06, apart=0.0)}      # any orientation, dropped onto one heap
+          "hard": dict(pose="random", spread=0.06, apart=0.0)}  # any orientation, dropped onto one heap
 
 
 def box_of(name):
@@ -162,7 +162,7 @@ def drop(m, d, arm, obs, bodies, rng, level=None):
         reach = float(np.linalg.norm(v[:, :2], axis=1).max())
         z = top_z(m, d, set(placed), xy, reach) + 0.01 - v[:, 2].min()
         qa, da = _free(m, b)
-        d.qpos[qa:qa + 3] = np.r_[xy, z] - R @ ob["centroid"]          # body frame = mesh frame
+        d.qpos[qa:qa + 3] = np.r_[xy, z] - R @ ob["centroid"]  # body frame = mesh frame
         q = np.empty(4)
         mujoco.mju_mat2Quat(q, R.ravel())
         d.qpos[qa + 3:qa + 7] = q

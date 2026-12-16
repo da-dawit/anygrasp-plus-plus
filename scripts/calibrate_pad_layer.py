@@ -14,15 +14,15 @@ import mujoco
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from anygrasp_pp import physics as P  # noqa: E402
-from anygrasp_pp.contact_rig import (build_xml, grid_points, grip_target, GRID_N, PAD_HALF, PAD_CENTER_Z,  # noqa: E402
+from anygrasp_pp import physics as P
+from anygrasp_pp.contact_rig import (build_xml, grid_points, grip_target, GRID_N, PAD_HALF, PAD_CENTER_Z,
                                      CONTACT)
 
-E_RUBBER = 3.0e6          # Pa
-H_LAYER = 0.002           # m
+E_RUBBER = 3.0e6  # Pa
+H_LAYER = 0.002  # m
 A_CELL = (2 * PAD_HALF / GRID_N) ** 2
-K_CELL = E_RUBBER * A_CELL / H_LAYER       # N/m per grid point
-D_IMP = 0.95              # constant impedance
+K_CELL = E_RUBBER * A_CELL / H_LAYER  # N/m per grid point
+D_IMP = 0.95  # constant impedance
 FN = 70.0
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "pad")
 
@@ -41,7 +41,7 @@ def winkler(gaps, F=FN, k=K_CELL):
 
 
 def contact_setting(k_acc, d=D_IMP):
-    b = 2 * np.sqrt(k_acc)                      # critical damping of the constraint dynamics
+    b = 2 * np.sqrt(k_acc)  # critical damping of the constraint dynamics
     return dict(solref=f"{-k_acc:.6g} {-b:.6g}", solimp=f"{d} {d} 0.001", noslip=2000)
 
 
@@ -73,7 +73,7 @@ def squeeze(contact, shape="box", size=(0.10, 0.02, 0.02), yaw_deg=0.0, fixed=Tr
             continue
         g = c.geom1 if b1 == left else c.geom2
         mujoco.mj_contactForce(m, d, i, f6)
-        r = m.geom_pos[g]                                 # pad point position in the finger frame
+        r = m.geom_pos[g]  # pad point position in the finger frame
         out.append((r[0], r[2] - PAD_CENTER_Z, -c.dist, f6[0]))
     return np.array(sorted(out))
 

@@ -9,11 +9,11 @@ import numpy as np
 from . import physics as P
 from .contact_rig import GRID_N, PAD_HALF, grid_points
 
-K_CELL = 3.0e6 * (2 * PAD_HALF / GRID_N) ** 2 / 0.002      # E A_cell / h, 2 mm rubber layer [N/m]
+K_CELL = 3.0e6 * (2 * PAD_HALF / GRID_N) ** 2 / 0.002  # E A_cell / h, 2 mm rubber layer [N/m]
 FN = 70.0
-MIN_PTS = 12              # fewer points than this in a pad's footprint: that side is treated as unseen
-CELL_SUPPORT = 0.003      # a grid cell has material if an observed point lies within this of it (pad plane) [m]
-TABLE_CLEAR = 0.004       # cloud points this close to the table belong to the table, not the object [m]
+MIN_PTS = 12  # fewer points than this in a pad's footprint: that side is treated as unseen
+CELL_SUPPORT = 0.003  # a grid cell has material if an observed point lies within this of it (pad plane) [m]
+TABLE_CLEAR = 0.004  # cloud points this close to the table belong to the table, not the object [m]
 
 
 def winkler_forces(gaps, F=FN, k=K_CELL):
@@ -50,10 +50,10 @@ def _fit_surface(xz, s):
 def pad_patch(pts_hand, side, w_open, cell_world_z=None, table_z=0.0):
     """Predicted per-cell forces on one fingertip. pts_hand: cloud in the hand frame (x across, y closing, z
     approach); side: +1 or -1 (which finger); the pad center is at (0, side*y, 0). Returns (forces (16,), n_pts)."""
-    grid = grid_points()                                  # (x, z_up) on the pad face
+    grid = grid_points()  # (x, z_up) on the pad face
     x, y, z = pts_hand[:, 0], pts_hand[:, 1], pts_hand[:, 2]
-    zu = -z                                               # pad "up" is against the approach
-    s = side * y                                          # distance from the center line toward this pad
+    zu = -z  # pad "up" is against the approach
+    s = side * y  # distance from the center line toward this pad
     sel = (np.abs(x) <= PAD_HALF + CELL_SUPPORT) & (np.abs(zu) <= PAD_HALF + CELL_SUPPORT) & (s > 0) & (s <= w_open / 2)
     if sel.sum() < MIN_PTS:
         return None, int(sel.sum())
@@ -79,7 +79,7 @@ def predicted_dstar(pts_world, p_tcp, R_tcp, w_open, mass, mu=P.MU, accel=0.0):
     q = (pts_world - p_tcp) @ R_tcp
     W = mass * (P.G + accel)
     g = grid_points()
-    cell_z = p_tcp[2] + g[:, 0] * R_tcp[2, 0] - g[:, 1] * R_tcp[2, 2]   # world height of each pad cell
+    cell_z = p_tcp[2] + g[:, 0] * R_tcp[2, 0] - g[:, 1] * R_tcp[2, 2]  # world height of each pad cell
     fl, nl = pad_patch(q, +1, w_open, cell_z)
     fr, nr = pad_patch(q, -1, w_open, cell_z)
     if fl is None and fr is None:

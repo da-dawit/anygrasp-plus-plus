@@ -13,11 +13,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from anygrasp_pp.contact_rig import X_HIDDEN, CONTACT, RIGID_CONTACT, DEFAULT_CONTACT, grid_points  # noqa: E402
-from anygrasp_pp.physics import dstar, patch_dstar, FN, MU, MASS, A_PAD  # noqa: E402
-from anygrasp_pp.rig_trial import run_trial, bisect_onset, a_peak, TWIST_DEG  # noqa: E402
+from anygrasp_pp.contact_rig import X_HIDDEN, CONTACT, RIGID_CONTACT, DEFAULT_CONTACT, grid_points
+from anygrasp_pp.physics import dstar, patch_dstar, FN, MU, MASS, A_PAD
+from anygrasp_pp.rig_trial import run_trial, bisect_onset, a_peak, TWIST_DEG
 
-SLIP_DEG = 1.0   # slip has started, tests the static prediction. TWIST_DEG (10) is what counts as failure
+SLIP_DEG = 1.0  # slip has started, tests the static prediction. TWIST_DEG (10) is what counts as failure
 
 A_PEAK = a_peak()
 DMAX = 0.95 * X_HIDDEN
@@ -64,7 +64,7 @@ def main():
         rows = [{"config": short, "d": float(s), **run_trial(s, **rig)} for s in shifts]
         sweep += rows
         lo, hi = bracket(rows)
-        upto = [r for r in rows if np.isnan(hi) or r["d"] < hi] or rows   # holding regime (before failure)
+        upto = [r for r in rows if np.isnan(hi) or r["d"] < hi] or rows  # holding regime (before failure)
         s = dict(label=label, short=short, pts=f"{min(r['pts_min'] for r in upto)}-{max(r['pts_max'] for r in upto)}",
                  fn=f"{min(r['fn_min'] for r in upto):.1f}-{max(r['fn_max'] for r in upto):.1f}",
                  depth=max(r["depth_max_mm"] for r in upto), creep=max((r["deg_end"] for r in upto), default=np.nan),
@@ -96,7 +96,7 @@ def main():
             p0, p1 = predict(pads, mu, fn, aa, m), predict(pads, mu, fn, aa, m, A_PEAK)
             meas, flag = bisect_onset(DMAX, pads=pads, mu=mu, fn=fn, a=aa, mass=m, contact=ct, twist_deg=SLIP_DEG)
             fail, flag10 = bisect_onset(DMAX, pads=pads, mu=mu, fn=fn, a=aa, mass=m, contact=ct, twist_deg=TWIST_DEG)
-            tol = DMAX / 8 / 2**8                                # bisection resolution
+            tol = DMAX / 8 / 2**8  # bisection resolution
             ok = flag == "ok" and p1 - tol <= meas <= p0 + tol
             ok10 = flag10 == "ok" and p1 - tol <= fail <= p0 + tol
             general.append(dict(pads=label, mu=mu, fn=fn, a=a if a else "", m=m, pred_peak=p1, pred_static=p0,

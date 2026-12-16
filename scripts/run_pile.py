@@ -46,78 +46,78 @@ import zlib
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(v, "1")
 
-import mujoco  # noqa: E402
-import numpy as np  # noqa: E402
-from scipy.spatial import ConvexHull, cKDTree  # noqa: E402
-from scipy.spatial.transform import Rotation as Rot, Slerp  # noqa: E402
+import mujoco
+import numpy as np
+from scipy.spatial import ConvexHull, cKDTree
+from scipy.spatial.transform import Rotation as Rot, Slerp
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import run_b0 as B  # noqa: E402
-import run_lift as L  # noqa: E402
-import run_loop as RL  # noqa: E402
-import run_m3 as M3  # noqa: E402
-import run_pool as RP  # noqa: E402
-import run_tries as RT  # noqa: E402
-from anygrasp_pp import aim as A  # noqa: E402
-from anygrasp_pp import clutter as CL  # noqa: E402
-from anygrasp_pp import farm  # noqa: E402
-from anygrasp_pp import m2 as M2  # noqa: E402
-from anygrasp_pp import pile as PL  # noqa: E402
-from anygrasp_pp import rank as K  # noqa: E402
-from anygrasp_pp import robot as RB  # noqa: E402
-from anygrasp_pp import scene as S  # noqa: E402
+import run_b0 as B
+import run_lift as L
+import run_loop as RL
+import run_m3 as M3
+import run_pool as RP
+import run_tries as RT
+from anygrasp_pp import aim as A
+from anygrasp_pp import clutter as CL
+from anygrasp_pp import farm
+from anygrasp_pp import m2 as M2
+from anygrasp_pp import pile as PL
+from anygrasp_pp import rank as K
+from anygrasp_pp import robot as RB
+from anygrasp_pp import scene as S
 
 W, UP, DT = L.W, L.UP, L.DT
-TRIES = 2                # grasps per object at most
-MIN_PTS = 500            # an object needs this many points in view to be picked
-NEAR = 0.025             # a detector grasp belongs to the object whose points are this close to its center [m]
-HEAVY = 1.3              # a clean lift feeling more than this many object weights has something on it
-HEAVY_DOWN = {"agpp", "agpp_det", "agpp_guard"}   # these put such a lift back down; agpp_pile carries it (on the
+TRIES = 2  # grasps per object at most
+MIN_PTS = 500  # an object needs this many points in view to be picked
+NEAR = 0.025  # a detector grasp belongs to the object whose points are this close to its center [m]
+HEAVY = 1.3  # a clean lift feeling more than this many object weights has something on it
+HEAVY_DOWN = {"agpp", "agpp_det", "agpp_guard"}  # these put such a lift back down; agpp_pile carries it (on the
                          # dev piles none of the 4 objects put down was ever placed, B0 placed 2 of them)
 GUARD, GUARD_EVERY = 1.0, 5  # the descent stops when the hand pushes down with this many object weights, checked every
                              # this many steps
-LIFT_MAX = 0.06          # a hand still not 2 cm up after this much commanded lift counts as a failed lift [m]
-ON_TABLE = 0.02          # the heavy end rests on the table if the object's low points there are this low [m]
-ROWS = (0.38, 0.46, 0.54)                 # rows in the bin, along y, filled in turn; the arm reaches these [m, x]
-LOWER_V, LOWER_A = 0.25, 1.0              # lowering into the bin [m/s, m/s^2]
-DOWN = 0.7               # the object has touched down when the hand carries less than this share
-DROP_CLEAR = 0.04        # sorting: the object is let go with its lowest point this far above the box's rim [m]
-EMPTY = 0.004            # fingers closer than this, and closer than half the opening at the start: hand empty [m]
-MODELS = {}              # pile -> ranking fit without the pile's objects
-TAB = None               # the ranking's training table; a worker fits the model of its pile when it starts it
-PILE_MODEL = None        # rank_pile.py's saved trees, for LEARNED
+LIFT_MAX = 0.06  # a hand still not 2 cm up after this much commanded lift counts as a failed lift [m]
+ON_TABLE = 0.02  # the heavy end rests on the table if the object's low points there are this low [m]
+ROWS = (0.38, 0.46, 0.54)  # rows in the bin, along y, filled in turn; the arm reaches these [m, x]
+LOWER_V, LOWER_A = 0.25, 1.0  # lowering into the bin [m/s, m/s^2]
+DOWN = 0.7  # the object has touched down when the hand carries less than this share
+DROP_CLEAR = 0.04  # sorting: the object is let go with its lowest point this far above the box's rim [m]
+EMPTY = 0.004  # fingers closer than this, and closer than half the opening at the start: hand empty [m]
+MODELS = {}  # pile -> ranking fit without the pile's objects
+TAB = None  # the ranking's training table; a worker fits the model of its pile when it starts it
+PILE_MODEL = None  # rank_pile.py's saved trees, for LEARNED
 # Which detector grasps each method uses, and whether a failed lift is followed by a new image (else the next grasp
 # comes from the same image, as on a single object). b0 never lifts without carrying, so the second does not apply.
 GRASPS = {"b0": "as_detected", "agpp": "refined", "agpp_det": "as_detected", "agpp_pile": "as_detected",
           "agpp_guard": "as_detected", "agpp_gs": "as_detected", "agpp_sort": "as_detected"}
-DET_SCORE = {"b0", "agpp_gs"}    # grasps taken in the order of the detector's score: no ranking, no sampled grasps
-LEARNED = {"agpp_sort"}          # ranked by the trees rank_pile.py learned from tries in piles (PILE_MODEL)
+DET_SCORE = {"b0", "agpp_gs"}  # grasps taken in the order of the detector's score: no ranking, no sampled grasps
+LEARNED = {"agpp_sort"}  # ranked by the trees rank_pile.py learned from tries in piles (PILE_MODEL)
 NO_SAMPLED = DET_SCORE | LEARNED
 FRESH = {"agpp_pile", "agpp_guard", "agpp_gs", "agpp_sort"}
-GUARDED = {"agpp_guard"}     # the descent stops when the wrist feels the hand press on something
-SHUT = {"agpp_pile", "agpp_guard", "agpp_gs", "agpp_sort"}      # fingers that closed on nothing let go at once instead of lifting
-CLOSED = 0.002           # the fingers count as closed on nothing below this opening [m]
+GUARDED = {"agpp_guard"}  # the descent stops when the wrist feels the hand press on something
+SHUT = {"agpp_pile", "agpp_guard", "agpp_gs", "agpp_sort"}  # fingers that closed on nothing let go at once instead of lifting
+CLOSED = 0.002  # the fingers count as closed on nothing below this opening [m]
 # The detector and aim check graspnet's gripper, whose fingers are 6 cm long. The Panda's palm is 4.6 cm behind the
 # fingertips, so the palm and the arm above it reach into space that check never looks at.
-CLEAR = {"agpp_pile", "agpp_gs", "agpp_sort"}    # the real arm, hand and open fingers checked against the cloud all the way down
+CLEAR = {"agpp_pile", "agpp_gs", "agpp_sort"}  # the real arm, hand and open fingers checked against the cloud all the way down
 CLEAR_BODIES = ("link5", "link6", "link7", "hand", "left_finger", "right_finger")
-CLEAR_IN = 0.002         # a cloud point this deep inside one of them counts [m]
-CLEAR_HITS = 8           # this many such 5 mm voxels block the grasp (a light touch of the palm gives a few)
-CLEAR_STEPS = 8          # poses checked from the pre-grasp to the grasp
-LAST_TRY = {"agpp_sort"}         # when no grasp clears the cloud, the best one anyway instead of leaving the object
-STRAIGHT = {"b0", "agpp_sort"}   # lifted and carried without the wrist check
-OWN = {"agpp_sort"}              # our own sampled grasps once no detector grasp is left, ranked by the same trees
-WAY = {"agpp_sort"}              # a grasp the arm can't carry to the object's box from is passed over
+CLEAR_IN = 0.002  # a cloud point this deep inside one of them counts [m]
+CLEAR_HITS = 8  # this many such 5 mm voxels block the grasp (a light touch of the palm gives a few)
+CLEAR_STEPS = 8  # poses checked from the pre-grasp to the grasp
+LAST_TRY = {"agpp_sort"}  # when no grasp clears the cloud, the best one anyway instead of leaving the object
+STRAIGHT = {"b0", "agpp_sort"}  # lifted and carried without the wrist check
+OWN = {"agpp_sort"}  # our own sampled grasps once no detector grasp is left, ranked by the same trees
+WAY = {"agpp_sort"}  # a grasp the arm can't carry to the object's box from is passed over
 # agpp_sort until Dec 7 (ADR-007): a lift the wrist check stopped went on from 0.6 of the weight (0.2 on the last
 # grasp), and what a stopped lift felt ranked the object's next grasps.
 GO_ON = set()
 GO_SHARE = 0.6
 GO_SHARE_LAST = 0.2
 FELT = set()
-FELT_MOVED = 0.03                # a felt weight is forgotten once the object's visible middle moved this much [m]
-WALL_STEP = 0.01                 # box and tote walls as points this far apart, for the reach check [m]
-WAY_STEPS = 16                   # poses checked on the joint move to the pre-grasp
+FELT_MOVED = 0.03  # a felt weight is forgotten once the object's visible middle moved this much [m]
+WALL_STEP = 0.01  # box and tote walls as points this far apart, for the reach check [m]
+WAY_STEPS = 16  # poses checked on the joint move to the pre-grasp
 QUEUE = None
 
 
@@ -125,7 +125,7 @@ def detect(scene, name):
     """The detector's grasps for one image, through the queue of gpu/detect_service.py. Returns (grasps, seconds)."""
     if QUEUE is None:
         return np.zeros((0, 17), np.float32), 0.0
-    tmp = os.path.join(QUEUE, name + ".tmp.npz")             # written next to the inbox, moved in when complete
+    tmp = os.path.join(QUEUE, name + ".tmp.npz")  # written next to the inbox, moved in when complete
     np.savez(tmp, points=scene["points"], scene_points=scene["scene_points"])
     os.replace(tmp, os.path.join(QUEUE, "in", name + ".npz"))
     out = os.path.join(QUEUE, "out", name + ".npz")
@@ -135,10 +135,10 @@ def detect(scene, name):
             raise RuntimeError("no detection after 10 min")
         time.sleep(0.1)
     c = np.load(out)
-    g = c["grasps"]                                        # all of them, as in run_lift: aim checks them itself
+    g = c["grasps"]  # all of them, as in run_lift: aim checks them itself
     s = float(c["seconds_cpu"] if "seconds_cpu" in c else c["seconds_total"])
     os.makedirs(os.path.join(QUEUE, "done"), exist_ok=True)
-    os.replace(out, os.path.join(QUEUE, "done", name + ".npz"))     # kept for replays, out of the way of a rerun
+    os.replace(out, os.path.join(QUEUE, "done", name + ".npz"))  # kept for replays, out of the way of a rerun
     return g, s
 
 
@@ -157,13 +157,13 @@ class View:
         self.obj = {k: M2.object_points(pts[lab == k]) for k in self.ids}
         keep = lab >= 0
         self.of = np.full(len(grasps), -1)
-        if len(grasps) and keep.any():          # no object points: the last object is in the hand
+        if len(grasps) and keep.any():  # no object points: the last object is in the hand
             tree, owner = cKDTree(pts[keep]), lab[keep]
             Rg, tg = S.grasps_to_world(grasps, Rw, scene["p_wc"])
             dist, j = tree.query(tg + Rg[:, :, 0] * grasps[:, 3:4] / 2)
             self.of = np.where(dist < NEAR, owner[np.minimum(j, len(owner) - 1)], -1)
         self.grasps, self.cands, self.base, self.beliefs, self.ours = grasps, {}, {}, {}, set()
-        for k, lst in (felt or {}).items():      # moved with the object, forgotten if it moved much
+        for k, lst in (felt or {}).items():  # moved with the object, forgotten if it moved much
             if k in self.obj:
                 m = self.obj[k].mean(0)
                 kept = [(c + (m - m0)[:2], w) for c, w, m0 in lst if np.linalg.norm(m - m0) < FELT_MOVED]
@@ -249,14 +249,14 @@ class View:
                 self.sample(k)
             if more:
                 ch = self.first_doable(T, tries, skip, tried)
-        if ch is None and self.kind in OWN:     # one object at a time, the highest first, until one gives a grasp
+        if ch is None and self.kind in OWN:  # one object at a time, the highest first, until one gives a grasp
             more = [k for k in self.ids if tries[k] < TRIES and k not in skip and k not in self.ours]
             for k in sorted(more, key=lambda k: -self.obj[k][:, 2].max()):
                 self.sample(k)
                 ch = self.first_doable(T, tries, skip, tried, only=k)
                 if ch is not None:
                     break
-        if ch is None and self.kind in LAST_TRY:    # nothing clears the cloud: the best one anyway, as B0 would
+        if ch is None and self.kind in LAST_TRY:  # nothing clears the cloud: the best one anyway, as B0 would
             ch = self.first_doable(T, tries, skip, tried, clear=False)
         return ch
 
@@ -327,7 +327,7 @@ def no_crossing(m):
     for g in range(m.ngeom):
         if m.geom_bodyid[g] in fingers and (m.geom_contype[g] or m.geom_conaffinity[g]):
             assert m.geom_contype[g] == 1 and m.geom_conaffinity[g] == 1, "unexpected finger collision bits"
-            m.geom_contype[g] = 2           # 2 & 1 = 0 between the fingers; others (type 1) still hit them
+            m.geom_contype[g] = 2  # 2 & 1 = 0 between the fingers; others (type 1) still hit them
     for j in ("finger_joint1", "finger_joint2"):
         m.jnt_solref[m.joint(j).id] = (2 * m.opt.timestep, 1.0)
 
@@ -474,7 +474,7 @@ class Pile(L.Lift):
         self.stopped = 0.0
         if stop is not None:
             x = arm.tcp_pose(d)[0]
-            self.stopped = float((x - gr["p_g"]) @ -a)          # how far short of the detector's depth [m]
+            self.stopped = float((x - gr["p_g"]) @ -a)  # how far short of the detector's depth [m]
             gr["q_g"], gr["p_g"] = stop, x
         self.phase("close")
         t0 = d.time
@@ -512,7 +512,7 @@ class Pile(L.Lift):
             h = self.arm.tcp_pose(self.d)[0][2] - h0
             while cuts and h >= cuts[0][0]:
                 clean &= self.F >= cuts.pop(0)[1] * W
-        clean &= not cuts                      # the hand never got up: something holds it
+        clean &= not cuts  # the hand never got up: something holds it
         self.lag = z - (self.arm.tcp_pose(self.d)[0][2] - h0)
         x, R = self.arm.tcp_pose(self.d)
         self.z, self.vz = z, v
@@ -653,7 +653,7 @@ class Pile(L.Lift):
         """Up, across to above the row and down to travel height there, the hand turned to lay the object along the
         row; other turns and the bin center if the arm can't. Returns (segments, hand rotation, top point) or None."""
         xy, turns, offset = dest
-        up = lift_path(self.arm, self.dk, p, R, self.q)          # the same for every turn
+        up = lift_path(self.arm, self.dk, p, R, self.q)  # the same for every turn
         if up is None:
             return None
         rest = [y for y in range(-165, 181, 15) if min(abs((y - t + 180) % 360 - 180) for t in turns) > 7]
@@ -703,12 +703,12 @@ def destination(placed, obj, gr, R_now):
     """Row for the next object, hand turns that lay its long side along the row, and where its middle sits from the
     hand after each turn."""
     c0, V, _ = M2.com_prior(obj)
-    long_h = gr["R_g"].T @ np.r_[V[:2, 0], 0.0]           # the object's long side and middle in the hand
+    long_h = gr["R_g"].T @ np.r_[V[:2, 0], 0.0]  # the object's long side and middle in the hand
     mid_h = gr["R_g"].T @ (np.r_[c0[:2], gr["p_g"][2]] - gr["p_g"])
     a = R_now @ long_h
     t = np.degrees(np.arctan2(1.0, 0.0) - np.arctan2(a[1], a[0]))
     turns = [((t + 180) % 360) - 180, ((t + 360) % 360) - 180]
-    offset = lambda y: (Rot.from_euler("z", y, degrees=True).as_matrix() @ R_now @ mid_h)[:2]     # noqa: E731
+    offset = lambda y: (Rot.from_euler("z", y, degrees=True).as_matrix() @ R_now @ mid_h)[:2]
     return np.array([ROWS[placed % len(ROWS)], S.BIN_CENTER[1]]), turns, offset
 
 
@@ -791,7 +791,7 @@ def clear(args):
                 e["no_way_passed"] = passed
             rec["picks"].append(e)
             good, bel, pose = False, None, None
-            if method in SHUT and e["opening"] < CLOSED:     # nothing between the fingers: no lift
+            if method in SHUT and e["opening"] < CLOSED:  # nothing between the fingers: no lift
                 e.update(clean=False, shut=True)
             elif method in STRAIGHT:
                 T.z, T.vz = 0.0, 0.0
@@ -814,7 +814,7 @@ def clear(args):
                     e.update(tipped=True, turned=T.turned())
                     good = e["turned"] <= L.TURNED
             if good:
-                if T.bins:      # over the middle of the object's box, the hand as it is (other turns if the arm can't)
+                if T.bins:  # over the middle of the object's box, the hand as it is (other turns if the arm can't)
                     T.box = T.box_of[k]
                     dest = T.box_dest(k)
                 else:
@@ -830,7 +830,7 @@ def clear(args):
                     placed += 1
                     gone.add(k)
                     skip.clear()
-                if "view" in shot:          # the image was taken over the bin: it ran while the object was put down
+                if "view" in shot:  # the image was taken over the bin: it ran while the object was put down
                     wait += max(0.0, shot["wall"] - (T.d.time - shot["t"]))
                 else:
                     wait += look()
@@ -846,7 +846,7 @@ def clear(args):
                 if e.get("heavy") and method in HEAVY_DOWN:
                     skip.add(k)
                 q0 = T.let_go(gr)
-                if method in FRESH:     # a failed grasp moves things in a pile: look again, from where the hand is
+                if method in FRESH:  # a failed grasp moves things in a pile: look again, from where the hand is
                     wait += look()
                     view = shot["view"]
             e["t_end"] = T.d.time - t0

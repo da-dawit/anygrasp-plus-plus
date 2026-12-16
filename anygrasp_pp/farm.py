@@ -42,7 +42,7 @@ def run(f, xs, jobs, limit=1500):
                 p.kill()
                 p.join()
             if late or not p.is_alive():
-                yield from finished(0.5)              # its result may still be on the way
+                yield from finished(0.5)  # its result may still be on the way
                 if i in live:
                     live.pop(i)
                     done.add(i)

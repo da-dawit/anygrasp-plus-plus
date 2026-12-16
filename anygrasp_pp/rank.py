@@ -15,9 +15,9 @@ from . import physics as P
 from . import robot as RB
 from .rig_trial import a_peak
 
-MASS = 0.45              # mass the predicted contact cells are computed for [kg]
+MASS = 0.45  # mass the predicted contact cells are computed for [kg]
 TREES, LEAF = 500, 10
-N_COM = 60               # CoM samples used, heaviest first
+N_COM = 60  # CoM samples used, heaviest first
 FEATS = ("dstar d_vis ratio p_hold score approach width depth thick open inner deeper palm_gap height below_top top "
          "axis_tilt n_min n_max mirrored cells_min cells_max length breadth axis_along lat_vis").split()
 
@@ -29,7 +29,7 @@ def features(g, obj, prior):
     p, R_tcp = RB.grasp_to_tcp(R, t, g["depth"])
     axis = R_tcp[:, 1]
     q = (obj - t) @ R
-    under = (np.abs(q[:, 1]) < A.HAND_HALF_W) & (np.abs(q[:, 2]) < A.HAND_HALF_T)       # below the palm
+    under = (np.abs(q[:, 1]) < A.HAND_HALF_W) & (np.abs(q[:, 2]) < A.HAND_HALF_T)  # below the palm
     gap = 100 * (q[under, 0].min() - (g["depth"] - A.PALM_TIP)) if under.any() else 5.0
     near = obj[np.linalg.norm(obj[:, :2] - p[:2], axis=1) < 0.03]
     _, info = M2.predicted_dstar(obj, p, R_tcp, g["open"], MASS, accel=a_peak())

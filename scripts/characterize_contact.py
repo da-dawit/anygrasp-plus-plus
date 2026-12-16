@@ -13,10 +13,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import argparse  # noqa: E402
-from anygrasp_pp.contact_rig import X_HIDDEN, grid_points, CONTACT, RIGID_CONTACT  # noqa: E402
-from anygrasp_pp.physics import patch_dstar, MASS  # noqa: E402
-from anygrasp_pp.rig_trial import bisect_onset, a_peak, LIFT_H, LIFT_T, TWIST_DEG  # noqa: E402
+import argparse
+from anygrasp_pp.contact_rig import X_HIDDEN, grid_points, CONTACT, RIGID_CONTACT
+from anygrasp_pp.physics import patch_dstar, MASS
+from anygrasp_pp.rig_trial import bisect_onset, a_peak, LIFT_H, LIFT_T, TWIST_DEG
 
 SLIP_DEG = 1.0
 DMAX = 0.95 * X_HIDDEN
@@ -26,7 +26,7 @@ GP = grid_points()
 def touching_points(pad_dz=0.0, half_height=None, radius=None, tol=5e-5):
     """Pad points (x, z, pad frame) that carry load. Box: |z + dz| <= half_height. Cylinder (axis along x, dz below
     the pad center): only points within tol of the first one the closing fingers meet."""
-    z_obj = GP[:, 1] + pad_dz                              # point heights relative to the object center line
+    z_obj = GP[:, 1] + pad_dz  # point heights relative to the object center line
     if radius is None:
         keep = np.ones(len(GP), bool) if half_height is None else np.abs(z_obj) <= half_height
         return GP[keep]
@@ -102,10 +102,10 @@ def main():
     rows = []
     for name, rig, pts, ctilt, lift, note in CASES:
         lift_h, lift_t = lift if lift else (LIFT_H, LIFT_T)
-        m_eff = MASS * ctilt                                  # only W cos(tilt) lies in the pad plane
+        m_eff = MASS * ctilt  # only W cos(tilt) lies in the pad plane
         p0 = patch_dstar(pts, m=m_eff)
         p1 = patch_dstar(pts, m=m_eff, accel=a_peak(lift_h, lift_t))
-        shift = rig.get("offset", (0, 0, 0))[0]               # grasp moved along the long axis moves the onset
+        shift = rig.get("offset", (0, 0, 0))[0]  # grasp moved along the long axis moves the onset
         p0, p1 = p0 + shift, p1 + shift
         kw = dict(pads="grid", contact=contact, lift_h=lift_h, lift_t=lift_t, **rig)
         slip, f1 = bisect_onset(DMAX, iters=args.iters, twist_deg=SLIP_DEG, **kw)

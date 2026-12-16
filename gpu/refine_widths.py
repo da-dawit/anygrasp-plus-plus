@@ -12,7 +12,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from detect_grasps import nms_order  # noqa: E402
+from detect_grasps import nms_order
 
 
 def main():

@@ -9,12 +9,12 @@ import numpy as np
 from scipy import ndimage
 from scipy.spatial import ConvexHull, cKDTree
 
-VOXEL = 0.002            # m
-WALL = 0.002             # skin of shell material around the core [m]
-RHO_MAX = 19300.0        # tungsten [kg/m^3], the densest practical filler
-MASS = 1.0               # [kg]
+VOXEL = 0.002  # m
+WALL = 0.002  # skin of shell material around the core [m]
+RHO_MAX = 19300.0  # tungsten [kg/m^3], the densest practical filler
+MASS = 1.0  # [kg]
 SHIFTS = (0.0, 0.02, 0.04, 0.06, 0.08)
-MIN_SHELL = 0.10         # a real housing weighs something [kg]
+MIN_SHELL = 0.10  # a real housing weighs something [kg]
 
 
 def read_obj_vertices(path):
@@ -64,7 +64,7 @@ def principal_frame(points):
     c = points.mean(0)
     _, _, vt = np.linalg.svd(points - c, full_matrices=False)
     if np.linalg.det(vt) < 0:
-        vt[2] *= -1                       # right-handed frame
+        vt[2] *= -1  # right-handed frame
     return c, vt
 
 
@@ -82,12 +82,12 @@ def choose_core(x, eroded, voxel=VOXEL, s_max=max(SHIFTS), M=MASS, rho_max=RHO_M
     best = None
     for sign in (1, -1):
         xs = sign * x
-        cand = np.sort(np.unique(np.round(xs[eroded] / voxel)))[::-1] * voxel   # cut positions, outermost first
+        cand = np.sort(np.unique(np.round(xs[eroded] / voxel)))[::-1] * voxel  # cut positions, outermost first
         for cut in cand:
             if cut <= 0:
                 break
             F = eroded & (xs >= cut - 1e-12)
-            if not F.any():                   # rounding put the cut past the last voxel
+            if not F.any():  # rounding put the cut past the last voxel
                 continue
             VF = F.sum() * v
             xF = xs[F].mean()
@@ -155,7 +155,7 @@ def build(model_dir, voxel=VOXEL, wall=WALL, collision="vhacd", mass=MASS, scale
     out = dict(occ=occ, origin=origin, points=points, centroid=c, axes=axes, core=core, scale=scale,
                length=np.ptp(x), volume=len(points) * voxel ** 3, parts=parts(occ))
     if core is not None:
-        e = core["sign"] * axes[0]                   # unit vector toward the heavy end
+        e = core["sign"] * axes[0]  # unit vector toward the heavy end
         out["heavy_axis"] = e
         out["props"] = {s: mass_properties(points, core, s * scale, voxel, M=mass) for s in SHIFTS}
         out["shift_check"] = {s: float((out["props"][s]["com"] - c) @ e) for s in SHIFTS}

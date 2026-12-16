@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
-KEEP = 0.8               # share of the points used in each step, the rest is hidden or noise
+KEEP = 0.8  # share of the points used in each step, the rest is hidden or noise
 
 
 def _fit(a, b):

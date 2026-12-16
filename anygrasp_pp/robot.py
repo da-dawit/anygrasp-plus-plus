@@ -12,11 +12,11 @@ from .physics import FN
 
 ARM_JOINTS = [f"joint{i}" for i in range(1, 8)]
 TAU_MAX = np.array([87, 87, 87, 87, 12, 12, 12], float)
-KP = np.array([600, 600, 600, 600, 250, 150, 50], float)       # libfranka joint_impedance example
+KP = np.array([600, 600, 600, 600, 250, 150, 50], float)  # libfranka joint_impedance example
 KD = np.array([50, 50, 50, 20, 20, 20, 10], float)
 Q_READY = np.array([0, -np.pi / 4, 0, -3 * np.pi / 4, 0, np.pi / 2, np.pi / 4])
-Q_CAPTURE = Q_READY + np.array([-np.pi / 2, 0, 0, 0, 0, 0, 0])   # arm turned to -y, out of the camera's crop
-MAX_OPEN = 0.08            # m, total opening
+Q_CAPTURE = Q_READY + np.array([-np.pi / 2, 0, 0, 0, 0, 0, 0])  # arm turned to -y, out of the camera's crop
+MAX_OPEN = 0.08  # m, total opening
 
 
 def panda_parts(pads="grid", fn=FN):

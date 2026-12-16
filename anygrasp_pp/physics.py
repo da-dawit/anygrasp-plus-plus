@@ -17,11 +17,11 @@ G = 9.81
 EZ = np.array([0.0, 0.0, 1.0])
 
 # nominal values for this study, defaults only
-MU = 0.5          # pad-object friction
-FN = 70.0         # normal force per pad [N] (Franka Hand continuous grasp force)
-A_PAD = 0.006     # soft-finger contact patch radius [m] (point-pad model only)
-MASS = 0.6        # object mass used in the hidden-weight experiment [kg]
-MAX_TILT_DEG = 30.0   # grasps allowed: approach within this angle of straight down
+MU = 0.5  # pad-object friction
+FN = 70.0  # normal force per pad [N] (Franka Hand continuous grasp force)
+A_PAD = 0.006  # soft-finger contact patch radius [m] (point-pad model only)
+MASS = 0.6  # object mass used in the hidden-weight experiment [kg]
+MAX_TILT_DEG = 30.0  # grasps allowed: approach within this angle of straight down
 
 
 def _unit_axes(axis):
@@ -66,7 +66,7 @@ def dstar(mu=MU, fn=FN, a=A_PAD, m=MASS, accel=0.0, g=G, exact=True):
     """Largest |d| a soft-finger pad pair can hold. accel = upward lift acceleration. Broadcasts.
     0 where the object would slide straight down (m (g + accel) >= 2 mu fn)."""
     mu, fn, a, m, accel = np.broadcast_arrays(*map(np.asarray, (mu, fn, a, m, accel)))
-    w = m * (g + accel)                                    # effective weight
+    w = m * (g + accel)  # effective weight
     x = w / (2.0 * mu * fn)
     base = 4.0 * mu * fn * a / (3.0 * w)
     out = base * np.sqrt(np.clip(1.0 - x**2, 0.0, None)) if exact else base
@@ -138,7 +138,7 @@ def p_hold(p, axis, c, cov, m, mu=MU, fn=FN, a=A_PAD, accel=0.0, ds=None):
     sig_d = np.sqrt(np.clip(var, 0.0, None))
     if ds is None:
         ds = dstar(*(_per_grasp(v, n, k) for v, k in ((mu, "mu"), (fn, "fn"), (a, "a"), (m, "m"), (accel, "accel"))))
-    sig_d = np.maximum(sig_d, 1e-12)                     # point belief -> step function
+    sig_d = np.maximum(sig_d, 1e-12)  # point belief -> step function
     return norm.cdf((ds - mu_d) / sig_d) - norm.cdf((-ds - mu_d) / sig_d)
 
 
@@ -150,8 +150,8 @@ def _uniform_sum_cdf(t, alpha, beta):
     area = 0.5 * (r2(t + hi + lo) - r2(t - hi + lo) - r2(t + hi - lo) + r2(t - hi - lo))
     with np.errstate(divide="ignore", invalid="ignore"):
         trap = area / (4 * hi * lo)
-        unif = np.clip((t + hi) / (2 * hi), 0, 1)              # lo -> 0: uniform on [-hi, hi]
-    step = (t >= 0).astype(float)                              # both -> 0: point mass at 0
+        unif = np.clip((t + hi) / (2 * hi), 0, 1)  # lo -> 0: uniform on [-hi, hi]
+    step = (t >= 0).astype(float)  # both -> 0: point mass at 0
     out = np.where(lo > 1e-9 * np.maximum(hi, 1e-30), trap, np.where(hi > 0, unif, step))
     return np.clip(out, 0.0, 1.0)
 
@@ -184,7 +184,7 @@ if __name__ == "__main__":
     print(f"mu3 = {torsional_mu()*1000:.2f} mm")
     print(f"soft-finger d* = {float(dstar())*100:.2f} cm exact, {float(dstar(exact=False))*100:.2f} cm simple")
     gp = grid_points()
-    inner = gp[np.abs(gp[:, 1]) < 0.004]                 # the two middle rows: line-like contact on a handle
+    inner = gp[np.abs(gp[:, 1]) < 0.004]  # the two middle rows: line-like contact on a handle
     print(f"grid pad (4x4 on 17 mm face): mean radius {np.linalg.norm(gp,axis=1).mean()*1000:.2f} mm, "
           f"d* = {patch_dstar(gp)*100:.2f} cm; two middle rows d* = {patch_dstar(inner)*100:.2f} cm; "
           f"one off-center row (2-D search) d* = {patch_dstar(gp[np.isclose(gp[:,1], gp[1,1])])*100:.2f} cm")

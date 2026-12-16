@@ -8,7 +8,7 @@ import os
 
 R = "results/midpoint"
 TIP = "results/tip"
-MAIN = "lift4/dev_nofb_more"          # run_lift.py, ranking from the main and the new development objects
+MAIN = "lift4/dev_nofb_more"  # run_lift.py, ranking from the main and the new development objects
 NEW = "lift3/new_nofb_more"
 
 
@@ -33,9 +33,9 @@ def cell(rs, ok, t=None):
 
 def results():
     """Success and robot time per scene of each method on both object sets."""
-    good = lambda r: bool(r.get("success"))        # noqa: E731
+    good = lambda r: bool(r.get("success"))
     new_tags = {r["tag"] for r in rows(os.path.join(TIP, NEW, "parts.jsonl"))}
-    lift = lambda f: rows(os.path.join(TIP, f, "parts.jsonl"))      # noqa: E731
+    lift = lambda f: rows(os.path.join(TIP, f, "parts.jsonl"))
     return [
         dict(name="Detector alone: one grasp, 2 s hold",
              main=cell(b0_level(os.path.join(TIP, "two1.jsonl")), good, lambda r: r["t_all"]),
@@ -52,15 +52,15 @@ def results():
     ]
 
 
-FINAL = "results/final"        # seeds 12-17 for the nine objects, the kept-aside half of the 21 others (final.sh)
+FINAL = "results/final"  # seeds 12-17 for the nine objects, the kept-aside half of the 21 others (final.sh)
 
 
 def final():
     """The same methods on the final scenes, nothing tuned on them."""
-    good = lambda r: bool(r.get("success"))        # noqa: E731
-    b0 = lambda d: [dict(success=r["success"] == "True", t=float(r["sim_elapsed_s"]))      # noqa: E731
+    good = lambda r: bool(r.get("success"))
+    b0 = lambda d: [dict(success=r["success"] == "True", t=float(r["sim_elapsed_s"]))
                     for r in csv.DictReader(open(os.path.join(FINAL, d, "b0", "trials.csv")))]
-    run = lambda d, p: [r for r in rows(os.path.join(FINAL, d, p)) if "error" not in r]      # noqa: E731
+    run = lambda d, p: [r for r in rows(os.path.join(FINAL, d, p)) if "error" not in r]
     if not os.path.exists(os.path.join(FINAL, "main", "agpp", "parts.jsonl")):
         return None
     return [
@@ -92,7 +92,7 @@ def explorer():
     return out
 
 
-PILE = "results/pile/gap"          # Dec 14, every object 10 cm from the bin (the Dec 5 run: results/pile/final)
+PILE = "results/pile/gap"  # Dec 14, every object 10 cm from the bin (the Dec 5 run: results/pile/final)
 PILE_METHODS = (("b0", "Detector alone"), ("agpp_pile", "AnyGrasp++"))
 
 

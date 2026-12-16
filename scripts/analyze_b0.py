@@ -15,12 +15,12 @@ import numpy as np
 from scipy.optimize import minimize
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from anygrasp_pp import physics as P  # noqa: E402
-from anygrasp_pp.contact_rig import grid_points  # noqa: E402
-from anygrasp_pp.rig_trial import a_peak  # noqa: E402
+from anygrasp_pp import physics as P
+from anygrasp_pp.contact_rig import grid_points
+from anygrasp_pp.rig_trial import a_peak
 
-K_MAX = 50.0      # 1/cm: logistic slope bound (a 10-90% width of 0.09 cm, finer than the shift steps)
-MASS = float(os.environ.get("B0_MASS", 1.0))   # object mass of the run [kg]
+K_MAX = 50.0  # 1/cm: logistic slope bound (a 10-90% width of 0.09 cm, finer than the shift steps)
+MASS = float(os.environ.get("B0_MASS", 1.0))  # object mass of the run [kg]
 
 
 def fit_d50(d, y):
