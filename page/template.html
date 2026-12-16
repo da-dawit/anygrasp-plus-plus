@@ -61,7 +61,7 @@
 
 <section class="section">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Status (Dec 14)</h2>
+    <h2 class="title is-3">Status (Dec 16)</h2>
     <table class="table is-fullwidth is-narrow status">
       <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
       <tbody>
@@ -96,7 +96,7 @@
   <div class="container is-max-desktop">
     <h2 class="title is-3">Results</h2>
     <div class="content">
-      <p>Development scenes: the nine objects (270 scenes) and the first half of the 21 other objects (210 scenes).
+      <p>Development scenes: the nine objects (270 scenes) and 21 of the 42 other objects (210 scenes).
         A pick counts when the object ends up in the bin without turning more than 10&deg; in the hand. Time is robot
         time in the simulation, from the first reach until the hand lets go. I tuned the method on these scenes, so
         the final test below came out lower.</p>
@@ -104,7 +104,7 @@
     <div class="table-container"><table class="table is-fullwidth is-narrow results" id="results-table"></table></div>
     <div class="content" id="final-text">
       <p>Final test, run once after the method was frozen: the nine objects on seeds 12 to 17, which I had not used
-        before (270 scenes), and the second half of the 21 other objects, kept aside until now (210 scenes). Same
+        before (270 scenes), and the other 21 of the 42 other objects, kept aside until now (210 scenes). Same
         methods and settings as above. The detector alone here is the same run as in my report. It holds every object
         for 2&nbsp;s and carries it more slowly, so its time is not comparable with the others. Its development row
         above comes from a faster rerun inside the lift code.</p>
@@ -261,8 +261,8 @@ export B0_MASS=0.45
 MUJOCO_GL=egl python scripts/run_b0.py scenes --out results/b0_m045_v2
 python gpu/detect_grasps.py --detector gsnet --scenes results/b0_m045_v2/scenes --out results/b0_m045_v2/cache
 python scripts/run_b0.py run --out results/b0_m045_v2
-python scripts/run_pool.py --pool refined --out results/pool_ref     # grasps the ranking learns from
-python scripts/run_lift.py --out results/lift_dev
+python scripts/run_pool.py --pool refined --data results/b0_m045_v2 --out results/pool_ref     # grasps the ranking learns from
+python scripts/run_lift.py --data results/b0_m045_v2 --dev-data results/b0_m045_v2 --out results/lift_dev
 MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --out results/videos
 MUJOCO_GL=egl python scripts/render_lift.py --picks results/final_videos/picks.json --out results/final_videos --tables results/rank_tables --logged results/final/main/agpp,results/final/new/agpp --logged-b0 results/final/main/b0/trials.csv,results/final/new/b0/trials.csv</pre>
     </div>
@@ -317,7 +317,7 @@ MUJOCO_GL=egl python scripts/render_lift.py --picks results/final_videos/picks.j
     "new": "Development scene: "};
   function caption(v) {
     const name = v.tag.split("__s")[0], shift = v.tag.split("__s")[1].split("__")[0];
-    return `${WHERE[v.set] || ""}${nice(name)}${v.set === "new" ? " (not one of the ten)" : ""}, CoM shifted ${shift} cm. ` +
+    return `${WHERE[v.set] || ""}${nice(name)}${v.set === "new" ? " (not one of the nine)" : ""}, CoM shifted ${shift} cm. ` +
       `Detector alone: ${outTxt(v.b0.outcome)}. AnyGrasp++: ${how(v.agpp.steps, v.agpp.outcome, v.agpp.t)}.`;
   }
   function show(i, el) {

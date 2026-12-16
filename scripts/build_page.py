@@ -52,7 +52,7 @@ def results():
     ]
 
 
-FINAL = "results/final"  # seeds 12-17 for the nine objects, the kept-aside half of the 21 others (final.sh)
+FINAL = "results/final"  # seeds 12-17 for the nine objects, the 21 kept-aside objects (gpu/final_run.sh)
 
 
 def final():
@@ -70,7 +70,8 @@ def final():
              main=cell(run("main", "b0_next/parts.jsonl"), good, lambda r: r["t"]),
              new=cell(run("new", "b0_next/parts.jsonl"), good, lambda r: r["t"])),
         dict(name="AnyGrasp++ at the midpoint: test lift, set down, new image, one regrasp",
-             main=cell(run("main", "m3/agpp_parts.jsonl"), good), new=cell(run("new", "m3/agpp_parts.jsonl"), good)),
+             main=cell(run("main", "m3/agpp_parts.jsonl"), good, lambda r: r["sim_elapsed_s"]),
+             new=cell(run("new", "m3/agpp_parts.jsonl"), good, lambda r: r["sim_elapsed_s"])),
         dict(name="AnyGrasp++ now (up to 3 grasps)", ours=True,
              main=cell(run("main", "agpp/parts.jsonl"), good, lambda r: r["t"]),
              new=cell(run("new", "agpp/parts.jsonl"), good, lambda r: r["t"])),

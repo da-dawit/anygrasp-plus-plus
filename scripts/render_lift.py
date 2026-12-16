@@ -124,7 +124,7 @@ def main():
     ap.add_argument("--dev", default="results/pool_ref,results/pool_det,results/pool_ref_new@../data/train",
                     help="runs the ranking is fit on, as in run_lift.py")
     ap.add_argument("--dev-data", default="../data/server/results/b0_m045_v2")
-    ap.add_argument("--tables", default=None, help="folder with tab_<run>.npz made by rank_load.py, instead of --dev")
+    ap.add_argument("--tables", default=None, help="folder with tab_<run>.npz (rank.table() of each --dev run, as in results/rank_tables)")
     ap.add_argument("--logged", default="results/tip/lift4/dev_nofb_more,results/tip/lift3/new_nofb_more")
     ap.add_argument("--logged-b0", default="../data/server/results/b0_m045_v2/candidates.csv,results/new_objects/b0_trials.csv")
     ap.add_argument("--jobs", type=int, default=8)

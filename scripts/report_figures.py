@@ -5,7 +5,7 @@
     fig_strip.jpg      the hammer with its CoM shifted 8 cm, GSNet alone against AnyGrasp++ (frames of the videos)
     fig_objects.jpg    the nine main objects in a row, see-through, CoM at the five shifts
     fig_sort.jpg       a hard sorting pile at the start
-    fig_rollouts.jpg   more logged rollouts, B0 next to AnyGrasp++: three single objects, two piles of six, a sorting pile
+    fig_rollouts.jpg   logged rollouts at three moments, B0 above AnyGrasp++: a single object, a pile of six, a sorting pile
     fig_outcomes.pdf   what happened in every final-test scene, B0 and AnyGrasp++, by shift
     fig_contact.pdf    executed refined grasps: success against the weight's distance and against pad contact
     fig_lift.pdf       the share of the weight in the hand during the first 2 cm of the lift, by what happened next
@@ -114,61 +114,59 @@ def sort_scene():
     plt.close(fig)
 
 
-# (label under the pair, video, time in the video or None for the last frame, B0's label, AnyGrasp++'s label,
-# optionally the first row of the crop).
-# Each video is the side-by-side clip in the repo (left B0, right AnyGrasp++): (a)-(c) final-test scenes replayed by
-# render_lift.py, (d)-(f) final piles. Outcomes as logged, in the manifest.json next to each video.
+# Fig. 6: one scene of each test at three moments, B0 on top and AnyGrasp++ below.
+# (label, video, three times in the video with None for the last frame, B0's and AnyGrasp++'s end labels).
+# Each video is the side-by-side clip in the repo (left B0, right AnyGrasp++): (a) a final-test scene replayed by
+# render_lift.py, (b) a pile of six AnyGrasp++ lost, (c) a hard sorting pile. Outcomes as logged, in the
+# manifest.json next to each video.
 ROLLOUTS = (
-    ("(a) Toy airplane, 8 cm", "final_videos/072-a_toy_airplane__s8__k12.mp4", 12.0, "B0: turned in the hand",
-     "AnyGrasp++: success"),
-    ("(b) Toy excavator, 6 cm", "final_videos/MINI_EXCAVATOR__s6__k14.mp4", 12.0, "B0: dropped",
-     "AnyGrasp++: success"),
-    ("(c) Block tub, kept aside, 2 cm", "final_videos/50_BLOCKS__s2__k6.mp4", 12.0, "B0: turned in the hand",
-     "AnyGrasp++: success"),
-    ("(d) Pile 414, six objects", "pile_videos/pile414.mp4", None, "B0: 2 of 6", "AnyGrasp++: 5 of 6"),
-    ("(e) Pile 210, six objects", "pile_videos/pile210.mp4", None, "B0: 6 of 6", "AnyGrasp++: 2 of 6"),
-    ("(f) Hard sorting pile 500, 12 objects", "sort_videos/hard500.mp4", None, "B0: 7 of 12", "AnyGrasp++: 11 of 12"))
-# rows of each 720 x 538 half to keep: the single objects (gray sky) and the piles (black sky), aspect 1.8
-CROP = {"videos": (69, 377, 82, 637), "final_videos": (69, 377, 82, 637), "pile_videos": (85, 481, 4, 716), "sort_videos": (85, 481, 4, 716)}
+    ("(a) Toy excavator, final test, 6 cm shift", "final_videos/MINI_EXCAVATOR__s6__k14.mp4", (8.0, 12.0, None),
+     ("dropped", "in the bin")),
+    ("(b) Pile of six (pile 210)", "pile_videos/pile210.mp4", (2.0, 45.0, None), ("6 of 6", "2 of 6")),
+    ("(c) Hard sorting pile of 12 (pile 500)", "sort_videos/hard500.mp4", (2.0, 80.0, None), ("7 of 12", "11 of 12")))
+# rows and columns of each 720 x 538 half to keep: the single objects (gray sky) and the piles (black sky)
+CROP = {"videos": (69, 377, 120, 567), "final_videos": (69, 377, 120, 567), "pile_videos": (85, 481, 70, 644),
+        "sort_videos": (85, 481, 70, 644)}
 
 
-def half(video, t, right, tmp, top=None):
+def half(video, t, right, tmp):
     """one half of a side-by-side video at time t (None = the last frame), with the burned-in labels cropped off"""
     out = os.path.join(tmp, "h.png")
     at = ["-sseof", "-0.2"] if t is None else ["-ss", str(t)]
     subprocess.run(["ffmpeg", "-v", "error", "-y", *at, "-i", f"results/{video}", "-frames:v", "1", out], check=True)
     a = mpimg.imread(out)[..., :3]
     y0, y1, x0, x1 = CROP[video.split("/")[0]]
-    if top is not None:
-        y0, y1 = top, top + y1 - y0
     dx = 720 if right else 0
     return a[y0:y1, dx + x0:dx + x1]
 
 
 def rollouts():
     plt.rcParams.update(STYLE)
-    W, gap, inner = 7.16, 0.1, 0.03
-    w = (W - 2 * gap - 3 * inner) / 6
-    h, lab = w / 1.8, 0.14
-    H = 2 * (h + lab) + 0.02
+    W, side, gap, inner, head = 7.16, 0.17, 0.1, 0.025, 0.16
+    w = (W - side - 2 * gap - 6 * inner) / 9
+    h = w / 1.45
+    H = head + 2 * h + inner + 0.01
     fig = plt.figure(figsize=(W, H))
     with tempfile.TemporaryDirectory() as tmp:
-        for i, (name, video, t, *labels) in enumerate(ROLLOUTS):
-            top = labels.pop() if len(labels) == 3 else None
-            row, col = divmod(i, 3)
-            x0 = col * (2 * w + inner + gap)
-            y0 = H - (row + 1) * (h + lab) + lab - (0.02 if row else 0)
-            for k, what in enumerate(labels):
-                a = fig.add_axes(((x0 + k * (w + inner)) / W, y0 / H, w / W, h / H))
-                a.imshow(half(video, t, k == 1, tmp, top), aspect="auto")
-                a.set_xticks([])
-                a.set_yticks([])
-                for sp in a.spines.values():
-                    sp.set_linewidth(0.4)
-                    sp.set_color("#999999")
-                a.text(0.025, 0.965, what, transform=a.transAxes, fontsize=6.5, va="top", ha="left",
-                       bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.85))
-            fig.text((x0 + w + inner / 2) / W, (y0 - 0.02) / H, name, fontsize=7.5, ha="center", va="top")
+        for c, (name, video, times, ends) in enumerate(ROLLOUTS):
+            x0 = side + c * (3 * w + 2 * inner + gap)
+            fig.text((x0 + 1.5 * w + inner) / W, (H - 0.015) / H, name, fontsize=7.5, ha="center", va="top")
+            for k, t in enumerate(times):
+                for r in (0, 1):
+                    y = H - head - (r + 1) * h - r * inner
+                    a = fig.add_axes(((x0 + k * (w + inner)) / W, y / H, w / W, h / H))
+                    a.imshow(half(video, t, r == 1, tmp), aspect="auto")
+                    a.set_xticks([])
+                    a.set_yticks([])
+                    for sp in a.spines.values():
+                        sp.set_linewidth(0.4)
+                        sp.set_color("#999999")
+                    a.text(0.03, 0.955, f"{t:.0f} s" if t is not None else f"end, {ends[r]}", transform=a.transAxes,
+                           fontsize=6, va="top", ha="left",
+                           bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.85))
+        for r, who in enumerate(("B0", "AnyGrasp++")):
+            fig.text(0.06 / W, (H - head - (r + 0.5) * h - r * inner) / H, who, rotation=90, fontsize=7.5,
+                     ha="center", va="center")
     fig.savefig(f"{F}/fig_rollouts.jpg", dpi=300, pil_kwargs={"quality": 88})
     plt.close(fig)
 
@@ -220,7 +218,7 @@ def outcomes():
     fig.legend([h[i] for i in order], [lab[i] for i in order], loc="upper center", ncol=3, fontsize=6.5,
                handlelength=1.0, columnspacing=1.0, handletextpad=0.4)
     fig.tight_layout(rect=(0, 0.03, 1, 0.8))
-    fig.savefig(f"{F}/fig_outcomes.pdf", bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(f"{F}/fig_outcomes.pdf", bbox_inches="tight", pad_inches=0.02, metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -260,7 +258,7 @@ def contact(rng):
         a.yaxis.grid(True)
         a.set_axisbelow(True)
     fig.tight_layout(w_pad=0.8)
-    fig.savefig(f"{F}/fig_contact.pdf")
+    fig.savefig(f"{F}/fig_contact.pdf", metadata={"CreationDate": None})
     plt.close(fig)
     print(f"weight within 2 cm: {100 * ok[near].mean():.0f}% of {near.sum()}; no pad touching "
           f"{v[0][0]:.0f}% of {v[0][3]}; 14 or more points "
@@ -321,7 +319,7 @@ def lift():
     ax.set_axisbelow(True)
     fig.legend(loc="upper center", ncol=4, fontsize=6.5, handlelength=1.4, columnspacing=1.0, handletextpad=0.4)
     fig.tight_layout(rect=(0, 0, 1, 0.9))
-    fig.savefig(f"{F}/fig_lift.pdf", bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(f"{F}/fig_lift.pdf", bbox_inches="tight", pad_inches=0.02, metadata={"CreationDate": None})
     plt.close(fig)
 
 

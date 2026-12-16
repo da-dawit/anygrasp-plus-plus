@@ -19,7 +19,7 @@ Development scenes, at most 3 grasps. Time is robot time per scene in the simula
 | AnyGrasp++ at the midpoint | 52% | 30% |
 | AnyGrasp++ now | 71%, 17.9 s | 54%, 18.7 s |
 
-I tuned it on these scenes. The final test, run once after the method was frozen, uses seeds 12-17 for the nine objects and the second half of the 21 other objects, kept aside until then:
+I tuned it on these scenes. The final test, run once after the method was frozen, uses seeds 12-17 for the nine objects and the other 21 of the 42 other objects, kept aside until then:
 
 | | 9 objects, new seeds (270 scenes) | 21 kept-aside objects (210 scenes) |
 |---|---|---|
@@ -44,7 +44,7 @@ pip install -r requirements.txt
 bash scripts/setup_assets.sh    # Franka model
 ```
 
-Quick run (a few seconds, no GPU, no assets): the final test's main table, the thresholds from the proposal, the failure modes and the main figure, from the saved results in `results/final` and `results/sort/final`.
+Quick run (a few seconds, no GPU, no assets): the final test's main table, the thresholds from the proposal, the failure modes and the main figure, from the saved results in `results/final`, `results/sort/final` and `results/pile/gap`. Running it again changes no file.
 
 ```bash
 python scripts/final_results.py    # prints the tables, writes results/final/fig_final.png
@@ -53,7 +53,16 @@ python scripts/report_figures.py   # the report's other figures (needs ffmpeg fo
 
 Seeds: each scene comes from its seed (`--seeds`), the ranking's trees use `random_state=0`, and the intervals resample objects with seed 0.
 
-The GSNet weights can't be redistributed. Get `minkuresunet_realsense.tar` from github.com/graspnet/graspness_unofficial and put it in `assets/weights/`. On the GPU machine, copy `gpu/` over and run `bash setup_gpu.sh` (about 15 min the first time).
+The GSNet weights can't be redistributed. Get `minkuresunet_realsense.tar` from github.com/graspnet/graspness_unofficial and put it in `/root/weights` on the GPU machine (or pass `--weights` to the detector scripts). Then run `bash gpu/setup_gpu.sh` there (about 15 min the first time).
+
+The simulations read the object models from `$GSO_MODELS` and `$YCB_MODELS`:
+
+```bash
+git clone https://github.com/kevinzakka/mujoco_scanned_objects
+python scripts/convert_ycb.py --raw <YCB scans, <name>/google_16k/> --out ycb/models
+python scripts/make_collision.py --models mujoco_scanned_objects/models --names <object names, one per line>   # CoACD pieces, same for ycb/models
+export GSO_MODELS=$PWD/mujoco_scanned_objects/models YCB_MODELS=$PWD/ycb/models
+```
 
 Main runs (I ran these on a rented 64-core GPU box):
 
@@ -64,9 +73,9 @@ python gpu/detect_grasps.py --detector gsnet --scenes results/b0_m045_v2/scenes 
 python scripts/run_b0.py run --out results/b0_m045_v2          # B0
 while true; do python gpu/detect_service.py --queue /root/detq; sleep 1; done &   # GSNet for the regrasps (restarts after a CUDA error)
 python scripts/run_m3.py --policy agpp --out results/m3_dev     # AnyGrasp++ at the midpoint
-python scripts/run_pool.py --pool refined --out results/pool_ref # grasps the ranking learns from
-python scripts/run_lift.py --out results/lift_dev               # AnyGrasp++ now
-MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --out results/videos
+python scripts/run_pool.py --pool refined --data results/b0_m045_v2 --out results/pool_ref   # grasps the ranking learns from
+python scripts/run_lift.py --data results/b0_m045_v2 --dev-data results/b0_m045_v2 --out results/lift_dev   # AnyGrasp++ now
+MUJOCO_GL=egl python scripts/render_lift.py --picks results/videos/picks.json --out results/videos   # development clips: point --main-data, --new-data, --dev-data and --logged-b0 at the development runs
 MUJOCO_GL=egl python scripts/render_lift.py --picks results/final_videos/picks.json --out results/final_videos --tables results/rank_tables --logged results/final/main/agpp,results/final/new/agpp --logged-b0 results/final/main/b0/trials.csv,results/final/new/b0/trials.csv   # final-test clips (needs scenes/ and cache/ of the final test)
 python scripts/build_page.py
 ```
@@ -79,7 +88,7 @@ MUJOCO_GL=egl python scripts/run_pile.py piles --seeds 200:460 --out results/pil
 python gpu/detect_grasps.py --detector gsnet --scenes results/pile_gap/scenes --out results/pile_gap/cache
 P="--seeds 200:429 --out results/pile_gap"    # the first 25 piles that settle with the 10 cm gap
 python scripts/run_pile.py run $P --method b0 --queue /root/detq
-python scripts/run_pile.py run $P --method agpp_pile --queue /root/detq --dev results/pool_ref,results/pool_det,results/pool_ref_new
+python scripts/run_pile.py run $P --method agpp_pile --queue /root/detq --dev results/pool_ref,results/pool_det,results/pool_ref_new --tables results/rank_tables
 ```
 
 `piles --bin-gap 0 --seeds 100:140` makes the first piles (Dec 5), whose results are in `results/pile/final` (that run) and `results/pile/dec5_again` (the same piles run again on Dec 14 with the current code).
@@ -96,6 +105,7 @@ python scripts/run_pile_pool.py $L --seeds 100:130 --out results/sort_train --go
 python scripts/rank_pile.py --pools results/sort_train/pool.jsonl --go results/sort_train/pool_go.jsonl --straight --save results/sort_train/rank_pile.pkl
 python scripts/run_pile.py run $L --seeds 500:525 --out results/sort_test --method b0 --queue /root/detq
 python scripts/run_pile.py run $L --seeds 500:525 --out results/sort_test --method agpp_sort --pile-model results/sort_train/rank_pile.pkl --queue /root/detq
+# the second test set: the piles, detect and run lines again with --seeds 600:625 --out results/sort_test2
 MUJOCO_GL=egl python scripts/render_pile.py --runs results/sort_test --tags easy500,medium506,hard500 --out results/sort_videos --queue /root/detq --methods b0,agpp_sort --pile-model results/sort_train/rank_pile.pkl
 # medium506 was run again on Dec 16 on another machine (medium501's clip ended with a simulator glitch at release)
 ```
@@ -109,7 +119,12 @@ For the fresh scenes, make them with `run_b0.py scenes --seeds 6:12 --out result
 - `anygrasp_pp/` friction physics, objects, scene and camera, robot
 - `scripts/` everything that makes a result
 - `gpu/` detector setup
-- `results/` CSVs, figures, videos
+- `results/` the saved runs, figures and videos:
+  - `final/` the final test (Table II, Figs. 5 and 7): `main` the nine objects, `new` the kept-aside objects, each with `b0`, `b0_next`, `m3` (midpoint version) and `agpp`; the report's figures are saved here too
+  - `sort/final/` the sorting piles, both test sets (Fig. 5c); `pile/gap/` the piles of six; `pile/final/` and `pile/dec5_again/` the first piles
+  - `pool_ref/`, `pool_det/` the development tries the ranking learns from (Fig. 8), saved as tables in `rank_tables/`; `final/lift_share.csv` is Fig. 4
+  - `final_videos/` final-test clips, `pile_videos/` and `sort_videos/` the piles, `videos/` development clips
+  - folders ending in `_5090` or `pilot`, and `tip/`, `m3_dev/` and the like, are development runs
 - `docs/` the midpoint memo
 
 ## Credits

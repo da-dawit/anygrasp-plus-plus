@@ -2,7 +2,7 @@
 
     python scripts/final_results.py
 
-Intervals are 95%, resampling objects (piles for sorting), 4000 draws, seed 0.
+Intervals are 95%, resampling objects (piles for the pile tests), 4000 draws, seed 0.
 """
 import csv
 import json
@@ -78,6 +78,19 @@ def sort_piles():
     return {m: [v[t] for t in tags] for m, v in out.items()}, tags
 
 
+def six_piles():
+    """Piles of six (Table III): the 25 piles with every object 10 cm from the bin, resampling piles."""
+    out = {m: {r["tag"]: r for r in jsonl(f"results/pile/gap/{m}.jsonl") if "error" not in r} for m in ("b0", "agpp_pile")}
+    tags = sorted(set(out["b0"]) & set(out["agpp_pile"]))
+    ok = {m: np.array([out[m][t]["cleared"] for t in tags]) for m in out}
+    n = np.array([out["b0"][t]["n"] for t in tags])
+    lo, hi = boot([[x] for x in (ok["agpp_pile"] - ok["b0"]) / n], np.random.default_rng(SEED))
+    gain = 100 * (ok["agpp_pile"].sum() - ok["b0"].sum()) / n.sum()
+    print(f"\nPiles of six, at least 5 points above B0 (own draws, so the numbers above don't move): B0 "
+          f"{ok['b0'].sum()}/{n.sum()}, AnyGrasp++ {ok['agpp_pile'].sum()}/{n.sum()}, {gain:+.1f} "
+          f"({100 * lo:+.1f} to {100 * hi:+.1f}) on {len(tags)} piles -> {'met' if gain >= 5 else 'missed'}")
+
+
 def main():
     rng = np.random.default_rng(SEED)
     data = {s: load(s)[0] for s, _ in SETS}
@@ -143,6 +156,7 @@ def main():
         print(f"    failed lifts: {len(tries)}, with no pad on the object {sum(t['pads'] == 0 for t in tries)}")
 
     plot(data, S, rng)
+    six_piles()
 
 
 def plot(data, S, rng):
@@ -193,7 +207,7 @@ def plot(data, S, rng):
     fig.legend(h, lab, loc="upper center", ncol=4, fontsize=8, handlelength=2.0, columnspacing=2.0)
     fig.tight_layout(w_pad=1.2, rect=(0, 0, 1, 0.89))
     for ext in ("png", "pdf"):
-        fig.savefig(f"{F}/fig_final.{ext}", dpi=300)
+        fig.savefig(f"{F}/fig_final.{ext}", dpi=300, metadata={"CreationDate": None} if ext == "pdf" else None)
     print(f"\nfigure: {F}/fig_final.png and .pdf")
 
 

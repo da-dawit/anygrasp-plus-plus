@@ -1,7 +1,7 @@
 """Try many detector grasps in each training pile, each from the same saved start, to learn which ones hold in a pile.
 
 The ranking from run_pool.py learned on single objects lying on the table, and in a pile it chose worse grasps than
-GSNet's own score (ADR-006). This makes the same kind of data in piles. For every pile, the first image's grasps are
+GSNet's own score. This makes the same kind of data in piles. For every pile, the first image's grasps are
 checked per object as run_pile.py does, and up to --per-object of them are tried: the detector's best ones and a
 random rest. A try reaches, descends and closes; fingers that closed on nothing end it. Otherwise the wrist check runs
 over the first 2 cm, and the hand lifts straight on (as B0 would) and holds still for a second at the top.

@@ -14,7 +14,7 @@ happens in the first 2 cm of the lift.
              cloud check on the way down, the arm's way to the object's box checked before a grasp is taken, and
              our own sampled grasps once no detector grasp is left. Fingers that closed on nothing let go at once and
              a new image follows; anything else is lifted and carried as b0 does it (no wrist check: in piles a
-             stop cost more than it saved, ADR-007)
+             stop cost more than it saved)
   agpp, agpp_det, agpp_guard   earlier versions, kept to rerun them: refined grasps and the next grasp from the same
              image; the detector's grasps from the same image; agpp_pile with a descent that stops when the hand
              presses on something. All three, and agpp_pile before Dec 5 14:04, put a clean lift that feels much more
@@ -24,7 +24,7 @@ The next image is taken once the hand is over the bin, so the detector and the r
 down. An empty gripper on the way stops the carry. Every object gets at most 2 grasps. The bin is filled in rows,
 long side along the row, and each object is lowered until the wrist feels it touch down.
 
-Sorting piles (--level easy, medium or hard; ADR-007): 12 smaller objects in a tote, three boxes, and each object is
+Sorting piles (--level easy, medium or hard): 12 smaller objects in a tote, three boxes, and each object is
 carried to the middle of its own box (a fixed list by object type) and let go 4 cm above the rim. Only an object in
 its own box counts.
 
@@ -109,7 +109,7 @@ LAST_TRY = {"agpp_sort"}  # when no grasp clears the cloud, the best one anyway 
 STRAIGHT = {"b0", "agpp_sort"}  # lifted and carried without the wrist check
 OWN = {"agpp_sort"}  # our own sampled grasps once no detector grasp is left, ranked by the same trees
 WAY = {"agpp_sort"}  # a grasp the arm can't carry to the object's box from is passed over
-# agpp_sort until Dec 7 (ADR-007): a lift the wrist check stopped went on from 0.6 of the weight (0.2 on the last
+# agpp_sort until Dec 7: a lift the wrist check stopped went on from 0.6 of the weight (0.2 on the last
 # grasp), and what a stopped lift felt ranked the object's next grasps.
 GO_ON = set()
 GO_SHARE = 0.6

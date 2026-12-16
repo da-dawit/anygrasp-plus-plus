@@ -45,7 +45,7 @@ BIN_YAWS = (0, 45, -45, 90, -90, 135, -135, 180)  # wrist turns tried for the ca
 RELEASE_CLEAR = 0.02  # lowest object point this far above the bin floor at release [m]
 DEPTH_ADD = float(os.environ.get("DEPTH_ADD", 0.0))  # probe: push each grasp this much deeper [m] (0 = as detected)
 TIP_CLEAR = 0.003  # the deepened fingertips stay this far above the table [m]
-FRAME_HOOK = None  # set by scripts/render_rollouts.py to record a trial; it only reads the state
+FRAME_HOOK = None  # set by scripts/render_lift.py to record a trial; it only reads the state
 
 
 def deepened(R, t, depth):
