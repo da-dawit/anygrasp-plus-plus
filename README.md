@@ -127,7 +127,7 @@ For the fresh scenes, make them with `run_b0.py scenes --seeds 6:12 --out result
   - `pool_ref/`, `pool_det/` the development tries the ranking learns from (Fig. 8), saved as tables in `rank_tables/`; `final/lift_share.csv` is Fig. 4
   - `final_videos/` final-test clips, `pile_videos/` and `sort_videos/` the piles, `videos/` development clips
   - folders ending in `_5090` or `pilot`, and `tip/`, `m3_dev/` and the like, are development runs
-- `docs/` the final report and the midpoint memo
+- `docs/` the final report
 
 ## Credits
 
